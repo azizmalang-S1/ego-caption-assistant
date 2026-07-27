@@ -1,110 +1,82 @@
-import { Rule } from "@/types/rule";
-
-export const rules: Rule[] = [
-  {
-    id: 1,
-    title: "Forbidden Word",
-    severity: "error",
-
-    check: (caption) =>
-      /\bprepare\b/i.test(caption),
-
-    message: 'The word "prepare" is not allowed.',
-
-    suggestion:
-      "Use a specific observable action such as pick up, spread, pour, fold, or place.",
-  },
+export const rules = [
 
   {
-    id: 2,
-    title: "Missing Hand Specification",
-    severity: "warning",
+    verb: "Pick Up",
 
-    check: (caption) => {
-      const text = caption.toLowerCase();
+    category: "Action",
 
-      if (!text.startsWith("pick up")) return false;
+    rules: [
+      "Requires an observable object",
+      "Requires hand information",
+    ],
 
-      return !(
-        text.includes("with the right hand") ||
-        text.includes("with the left hand") ||
-        text.includes("with both hands")
-      );
-    },
-
-    message: "The caption does not specify which hand is used.",
-
-    suggestion: (caption) => {
-      const text = caption.trim();
-
-      if (text.endsWith(".")) {
-        return text.slice(0, -1) + " with the right hand.";
-      }
-
-      return text + " with the right hand.";
-    },
+    example:
+      "Pick up the tissue with the right hand",
   },
+
 
   {
-    id: 3,
-    title: "Missing Destination",
-    severity: "warning",
+    verb: "Put",
 
-    check: (caption) => {
-      const text = caption.toLowerCase();
+    category: "Action",
 
-      if (!text.startsWith("put")) return false;
+    rules: [
+      "Requires an object",
+      "Requires destination",
+      "Requires hand information",
+    ],
 
-      return !(
-        text.includes(" on ") ||
-        text.includes(" into ") ||
-        text.includes(" inside ") ||
-        text.includes(" onto ")
-      );
-    },
-
-    message: "The destination is missing.",
-
-    suggestion: (caption) => {
-      const text = caption.trim();
-
-      if (text.endsWith(".")) {
-        return text.slice(0, -1) + " on the table.";
-      }
-
-      return text + " on the table.";
-    },
+    example:
+      "Put the bottle on the table with the right hand",
   },
+
 
   {
-    id: 4,
-    title: "Sentence Should Start With Capital Letter",
-    severity: "info",
+    verb: "Pour",
 
-    check: (caption) => {
-      if (caption.trim().length === 0) return false;
+    category: "Action",
 
-      return caption[0] !== caption[0].toUpperCase();
-    },
+    rules: [
+      "Requires source object",
+      "Requires destination",
+      "Requires hand information",
+    ],
 
-    message: "The caption should start with a capital letter.",
-
-    suggestion: (caption) =>
-      caption.charAt(0).toUpperCase() + caption.slice(1),
+    example:
+      "Pour water into the cup with the right hand",
   },
+
 
   {
-    id: 5,
-    title: "Missing Period",
-    severity: "info",
+    verb: "Fold",
 
-    check: (caption) =>
-      caption.trim().length > 0 &&
-      !caption.trim().endsWith("."),
+    category: "Action",
 
-    message: "The caption should end with a period.",
+    rules: [
+      "Requires object",
+      "Requires hand information",
+      "Does not require location",
+    ],
 
-    suggestion: (caption) =>
-      caption.trim() + ".",
+    example:
+      "Fold the cloth with both hands",
   },
+
+
+  {
+    verb: "Move",
+
+    category: "Action",
+
+    rules: [
+      "Requires object",
+      "May require destination",
+      "Requires hand information",
+    ],
+
+    example:
+      "Move the box to the table with both hands",
+  },
+
+
 ];
