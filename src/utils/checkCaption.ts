@@ -1,50 +1,33 @@
-import { rules } from "@/data/rules";
-import { CheckResult, Issue } from "@/types/rule";
+import { ruleEngine } from "@/utils/ruleEngine";
+import { CheckResult } from "@/types/rule";
+import { scoreRules } from "@/rule-library/scoreRules";
 
 export function checkCaption(caption: string): CheckResult {
-  const issues: Issue[] = [];
+  const issues = ruleEngine(caption);
 
-  for (const rule of rules) {
-    if (!rule.check(caption)) continue;
-
-    issues.push({
-      id: rule.id,
-      title: rule.title,
-      severity: rule.severity,
-      message: rule.message,
-      suggestion:
-        typeof rule.suggestion === "function"
-          ? rule.suggestion(caption)
-          : rule.suggestion,
-    });
-  }
-
-  let score = 100;
+  let score = scoreRules.initialScore;
 
   for (const issue of issues) {
     switch (issue.severity) {
       case "error":
-        score -= 25;
+        score -= scoreRules.deductions.error;
         break;
 
       case "warning":
-        score -= 10;
+        score -= scoreRules.deductions.warning;
         break;
 
       case "info":
-        score -= 5;
+        score -= scoreRules.deductions.info;
         break;
     }
   }
 
-  score = Math.max(0, score);
+  score = Math.max(scoreRules.minimumScore, score);
 
   return {
     score,
-    status:
-      issues.length === 0
-        ? "✅ Excellent!"
-        : "⚠️ Issues Found",
+    status: issues.length === 0 ? "✅ Excellent!" : "⚠️ Issues Found",
     issues,
   };
 }
