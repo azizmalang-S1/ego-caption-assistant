@@ -60,5 +60,126 @@ export function ruleEngine(caption: string): Issue[] {
     });
   }
 
+  // Missing destination
+  const placementVerbs = [
+    "put",
+    "place",
+    "set",
+    "hang",
+    "insert",
+    "stack",
+  ];
+
+  const destinationKeywords = [
+    " on ",
+    " onto ",
+    " in ",
+    " into ",
+    " inside ",
+    " over ",
+    " under ",
+    " beside ",
+    " next to ",
+  ];
+
+  const requiresDestination = placementVerbs.some((verb) =>
+    text.startsWith(verb)
+  );
+
+  if (requiresDestination) {
+    const hasDestination = destinationKeywords.some((keyword) =>
+      text.includes(keyword)
+    );
+
+    if (!hasDestination) {
+      issues.push({
+        id: 5,
+        title: "Missing Destination",
+        severity: "error",
+        message: "Placement actions should include a destination.",
+        suggestion: "Specify where the object is placed.",
+      });
+    }
+  }
+
+  // Missing hand
+  const handRequiredVerbs = [
+    "pick up",
+    "put",
+    "place",
+    "hold",
+    "lift",
+    "remove",
+    "insert",
+    "pour",
+    "spread",
+    "wipe",
+  ];
+
+  const requiresHand = handRequiredVerbs.some((verb) =>
+    text.startsWith(verb)
+  );
+
+  const hasHand =
+    text.includes("with the left hand") ||
+    text.includes("with the right hand") ||
+    text.includes("with both hands");
+
+  if (requiresHand && !hasHand) {
+    issues.push({
+      id: 6,
+      title: "Missing Hand",
+      severity: "warning",
+      message: "The acting hand is not specified.",
+      suggestion: "Specify the left hand, right hand, or both hands.",
+    });
+  }  // Generic object
+  const genericObjects = [
+    "item",
+    "object",
+    "thing",
+    "stuff",
+    "material",
+    "equipment",
+    "tool",
+    "container",
+  ];
+
+  const hasGenericObject = genericObjects.some((object) =>
+    text.includes(` ${object}`)
+  );
+
+  if (hasGenericObject) {
+    issues.push({
+      id: 7,
+      title: "Generic Object",
+      severity: "warning",
+      message: "Caption uses a generic object name.",
+      suggestion: "Use the specific object instead.",
+    });
+  }// Pronoun detection
+const pronouns = [
+  "it",
+  "them",
+  "this",
+  "that",
+  "these",
+  "those",
+];
+
+const hasPronoun = pronouns.some((pronoun) =>
+  text.split(/\s+/).includes(pronoun)
+);
+
+if (hasPronoun) {
+  issues.push({
+    id: 8,
+    title: "Pronoun Detected",
+    severity: "warning",
+    message: "Caption contains a pronoun.",
+    suggestion: "Replace the pronoun with the specific object name.",
+  });
+}
+
   return issues;
 }
