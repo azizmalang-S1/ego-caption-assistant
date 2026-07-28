@@ -10,27 +10,51 @@ export default function Sidebar() {
   const pathname = usePathname();
 
 
-
   const menus = [
     {
       name: "Dashboard",
       icon: "🏠",
-      path: "/dashboard",
+      path: "/",
     },
     {
-      name: "Caption Builder",
-      icon: "✍️",
-      path: "/caption-builder",
-    },
-    {
-      name: "Caption Checker",
-      icon: "✅",
-      path: "/caption-checker",
+      name: "Project Center",
+      icon: "📁",
+      path: "/projects",
     },
     {
       name: "Instruction Analyzer",
       icon: "🧠",
       path: "/instruction-analyzer",
+    },
+    {
+      name: "Image Annotation",
+      icon: "🖼️",
+      path: "/image-annotation",
+    },
+    {
+      name: "Video Annotation",
+      icon: "🎥",
+      path: "/video-annotation",
+    },
+    {
+      name: "3D LiDAR",
+      icon: "🚗",
+      path: "/lidar-annotation",
+    },
+    {
+      name: "Quality Control",
+      icon: "🔍",
+      path: "/quality-control",
+    },
+    {
+      name: "Caption Assistant",
+      icon: "✍️",
+      path: "/caption-builder",
+    },
+    {
+      name: "Settings",
+      icon: "⚙️",
+      path: "/settings",
     },
   ];
 
@@ -38,16 +62,30 @@ export default function Sidebar() {
 
   return (
 
-    <div className="min-h-screen w-64 border-r border-zinc-800 bg-zinc-950 p-5">
+    <aside
+      className="
+      min-h-screen
+      w-72
+      border-r
+      border-zinc-800
+      bg-zinc-950
+      p-5
+      "
+    >
 
 
       <h1 className="text-xl font-bold text-white">
-        🟢 EGO Assistant
+        🟢 PORMAN AI Data Lab
       </h1>
 
 
+      <p className="mt-2 text-sm text-zinc-500">
+        AI Training Data Solutions
+      </p>
 
-      <div className="mt-8 space-y-2">
+
+
+      <nav className="mt-8 space-y-2">
 
 
         {menus.map((item)=>(
@@ -58,10 +96,12 @@ export default function Sidebar() {
 
             href={item.path}
 
-            className={`block w-full rounded-xl px-4 py-3 text-white ${
+            className={`block rounded-xl px-4 py-3 text-sm text-white transition ${
+              
               pathname === item.path
               ? "bg-emerald-600"
               : "hover:bg-zinc-800"
+
             }`}
 
           >
@@ -74,10 +114,10 @@ export default function Sidebar() {
         ))}
 
 
-      </div>
+      </nav>
 
 
-    </div>
+    </aside>
 
   );
 
