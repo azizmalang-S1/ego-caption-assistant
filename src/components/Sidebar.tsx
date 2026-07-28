@@ -11,51 +11,49 @@ export default function Sidebar() {
 
 
   const menus = [
+
     {
       name: "Dashboard",
       icon: "🏠",
       path: "/",
     },
-    {
-      name: "Project Center",
-      icon: "📁",
-      path: "/projects",
-    },
+
     {
       name: "Instruction Analyzer",
       icon: "🧠",
       path: "/instruction-analyzer",
     },
+
     {
-      name: "Image Annotation",
-      icon: "🖼️",
-      path: "/image-annotation",
-    },
-    {
-      name: "Video Annotation",
-      icon: "🎥",
-      path: "/video-annotation",
-    },
-    {
-      name: "3D LiDAR",
-      icon: "🚗",
-      path: "/lidar-annotation",
-    },
-    {
-      name: "Quality Control",
-      icon: "🔍",
-      path: "/quality-control",
-    },
-    {
-      name: "Caption Assistant",
+      name: "Caption Builder",
       icon: "✍️",
       path: "/caption-builder",
     },
+
+    {
+      name: "Caption Checker",
+      icon: "✅",
+      path: "/caption-checker",
+    },
+
+    {
+      name: "Rules Library",
+      icon: "📚",
+      path: "/rules",
+    },
+
+    {
+      name: "Favorites",
+      icon: "⭐",
+      path: "/favorites",
+    },
+
     {
       name: "Settings",
       icon: "⚙️",
       path: "/settings",
     },
+
   ];
 
 
@@ -75,12 +73,12 @@ export default function Sidebar() {
 
 
       <h1 className="text-xl font-bold text-white">
-        🟢 PORMAN AI Data Lab
+        🟢 EGO Caption Assistant
       </h1>
 
 
       <p className="mt-2 text-sm text-zinc-500">
-        AI Training Data Solutions
+        AI Training Data Tools
       </p>
 
 
@@ -96,13 +94,20 @@ export default function Sidebar() {
 
             href={item.path}
 
-            className={`block rounded-xl px-4 py-3 text-sm text-white transition ${
-              
+            className={`
+            block
+            rounded-xl
+            px-4
+            py-3
+            text-sm
+            text-white
+            transition
+            ${
               pathname === item.path
               ? "bg-emerald-600"
               : "hover:bg-zinc-800"
-
-            }`}
+            }
+            `}
 
           >
 
