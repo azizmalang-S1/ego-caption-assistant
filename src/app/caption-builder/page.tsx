@@ -24,16 +24,105 @@ const EGO_LOCATIONS = [
   "drawer", "cabinet", "box", "bag", "container", "sink", "stove",
 ];
 
+/**
+ * Parse an EGO caption string into its components.
+ * E.g. "Pick up the black cable from the table with the right hand"
+ *   → { verb: "Pick Up", object: "black cable", hand: "Right", location: "table" }
+ */
+function parseCaption(caption: string): { verb: string; object: string; hand: string; location: string } | null {
+  const trimmed = caption.trim().replace(/\.$/, "");
+  const lower = trimmed.toLowerCase();
+
+  // Detect hand
+  let hand = "Right";
+  if (lower.includes("with both hands")) hand = "Both";
+  else if (lower.includes("with the left hand")) hand = "Left";
+  else if (lower.includes("with the right hand")) hand = "Right";
+
+  // Detect verb (must be known from verbs.ts)
+  const verbsList = ["pick up", "put", "place", "hold", "lift", "remove", "insert", "pour", "fold", "unfold", "wipe", "clean", "move", "grab", "drop", "open", "close", "push", "pull", "slide", "stack", "hang", "cut", "spread", "scoop", "stir", "press", "twist", "squeeze", "zip", "unzip", "tie", "untie", "roll", "flip", "rotate", "turn", "transfer", "set down", "sweep", "spray", "write", "draw", "erase", "paint", "glue", "tap", "coil", "uncoil", "wrap", "tape", "string", "secure", "seal", "break down", "grasp", "grip", "pinch", "shake", "dump", "button", "unbutton", "fasten", "unfasten", "deal", "hammer", "measure", "tear", "comb", "apply", "light", "turn on", "turn off", "idle"];
+
+  const verbMatch = verbsList.find((v) => lower.startsWith(v));
+  if (!verbMatch) return null;
+
+  // Reconstruct the proper case verb
+  const verb = verbMatch
+    .split(" ")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+
+  // Remove verb and hand from the caption to extract object + location
+  let remaining = trimmed.slice(verbMatch.length).trim();
+  // Remove "the" prefix
+  if (remaining.startsWith("the ")) remaining = remaining.slice(4).trim();
+
+  // Remove hand phrase
+  const handPhrases = ["with both hands", "with the left hand", "with the right hand"];
+  for (const phrase of handPhrases) {
+    const idx = remaining.toLowerCase().indexOf(phrase);
+    if (idx !== -1) remaining = remaining.slice(0, idx).trim();
+  }
+
+  // Extract location: look for preposition + "the " + location
+  const locationPrepositions = ["from the ", "to the ", "on the ", "into the ", "in the ", "onto the ", "across the ", "with the "];
+  let location = "";
+  for (const prep of locationPrepositions) {
+    const idx = remaining.toLowerCase().indexOf(prep);
+    if (idx !== -1) {
+      const after = remaining.slice(idx + prep.length);
+      // Location is the word(s) until the next preposition or end
+      const spaceIdx = after.indexOf(" ");
+      location = spaceIdx === -1 ? after : after.slice(0, spaceIdx);
+      remaining = remaining.slice(0, idx).trim();
+      break;
+    }
+  }
+
+  // Whatever is left is the object
+  const object = remaining.trim();
+
+  if (!object) return null;
+
+  return { verb, object, hand, location };
+}
+
 export default function CaptionBuilderPage() {
   const [actions, setActions] = useState<Action[]>([
     { id: 1, verb: "Pick Up", object: "", hand: "Right", reference: "object", location: "" },
   ]);
   const [copied, setCopied] = useState(false);
   const [savedCaption, setSavedCaption] = useState("");
+  const [showAiBanner, setShowAiBanner] = useState(false);
 
-  // Load saved state
+  // Load saved state + check for AI import from sessionStorage
   useEffect(() => {
     const saved = loadData("caption_builder_actions");
+
+    // First priority: AI-generated caption import
+    const aiCaption = sessionStorage.getItem("ai_caption_import");
+    if (aiCaption) {
+      // Clear the session storage so it only imports once
+      sessionStorage.removeItem("ai_caption_import");
+      const parsed = parseCaption(aiCaption);
+      if (parsed) {
+        setActions([
+          {
+            id: 1,
+            verb: parsed.verb,
+            object: parsed.object,
+            hand: parsed.hand,
+            reference: "object",
+            location: parsed.location,
+          },
+        ]);
+        setShowAiBanner(true);
+        // Auto-dismiss the banner after 5 seconds
+        setTimeout(() => setShowAiBanner(false), 5000);
+        return;
+      }
+    }
+
+    // Fallback: saved state
     if (saved) setActions(saved);
   }, []);
 
@@ -106,9 +195,26 @@ export default function CaptionBuilderPage() {
     (o) => !actions.some((a) => a.object?.toLowerCase() === o)
   ).slice(0, 10);
 
+
   return (
     <div className="p-6 lg:p-8">
       <div className="mx-auto max-w-7xl">
+        {/* AI Import Banner */}
+        {showAiBanner && (
+          <div className="mb-4 flex items-center gap-3 rounded-lg border border-[color:var(--color-primary)]/30 bg-[color:var(--color-primary)]/10 px-4 py-3">
+            <span className="text-lg">🤖</span>
+            <p className="flex-1 text-sm text-[color:var(--color-primary)]">
+              AI-generated caption imported from the AI Caption Generator. You can edit it here.
+            </p>
+            <button
+              onClick={() => setShowAiBanner(false)}
+              className="text-xs text-[color:var(--color-muted)] hover:text-white"
+            >
+              ✕ Dismiss
+            </button>
+          </div>
+        )}
+
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>

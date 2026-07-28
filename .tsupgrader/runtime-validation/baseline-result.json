@@ -1,0 +1,38 @@
+{
+  "planHash": "1d2131fffc0e60e4e5866837ecb70b2de52bedec8e1c0742783f58e2d0626216",
+  "phase": "baseline",
+  "recordedAtUtc": "2026-07-28T17:45:54.6023878Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "Build succeeds",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "\u003Cspawn error: An error occurred trying to start process \u0027npm run build\u0027 with working directory \u0027d:\\Projects\\ego-caption-checker\u0027. The system cannot find the file specified.\u003E\n",
+        "durationMs": 326
+      },
+      {
+        "name": "Lint succeeds",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "\u003Cspawn error: An error occurred trying to start process \u0027npm run lint\u0027 with working directory \u0027d:\\Projects\\ego-caption-checker\u0027. The system cannot find the file specified.\u003E\n",
+        "durationMs": 10
+      }
+    ]
+  }
+}

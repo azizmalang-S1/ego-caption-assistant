@@ -7,6 +7,7 @@ import { useState } from "react";
 const annotationItems = [
   { name: "Clip Export Maker", icon: "🎬", path: "/clip-export" },
   { name: "Caption Builder", icon: "✍️", path: "/caption-builder" },
+  { name: "AI Caption Generator", icon: "🤖", path: "/ai-caption" },
   { name: "Caption Checker", icon: "✅", path: "/caption-checker" },
   { name: "Rules Library", icon: "📚", path: "/rules" },
   { name: "Favorites", icon: "⭐", path: "/favorites" },
