@@ -5,8 +5,8 @@ import Sidebar from "@/components/Sidebar";
 
 
 export const metadata: Metadata = {
-  title: "PORMAN AI Data Lab",
-  description: "AI Training Data Annotation & Quality Solutions",
+  title: "PORMAN AI — EGO Annotation Platform",
+  description: "EGO Project Annotation Tools — Clip Export, Caption Builder, and Quality Control for AI Training Data",
 };
 
 
@@ -23,7 +23,7 @@ export default function RootLayout({
     <html lang="en">
 
 
-      <body className="bg-zinc-950">
+      <body className="bg-[color:var(--color-background)]">
 
 
         <div className="flex min-h-screen">
@@ -32,7 +32,7 @@ export default function RootLayout({
           <Sidebar />
 
 
-          <main className="flex-1">
+          <main className="flex-1 min-h-screen bg-[color:var(--color-background)]">
 
             {children}
 

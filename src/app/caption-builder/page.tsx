@@ -1,1007 +1,398 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { verbs, type VerbRule } from "@/data/verbs";
+import { objects } from "@/data/objects";
+import { generateCaption } from "@/utils/generateCaption";
+import { validateActions } from "@/utils/validateActions";
+import { calculateScore } from "@/utils/calculateScore";
+import { smartAssistant } from "@/utils/smartAssistant";
+import { loadData, saveData } from "@/utils/storage";
 
+interface Action {
+  id: number;
+  verb: string;
+  object: string;
+  hand: string;
+  reference: string;
+  location: string;
+}
 
-import {
-  verbTemplates,
-  verbs,
-  items,
-  locations,
-  hands,
-} from "@/data/captionData";
-
-import {
-  validateCaption,
-  fixCaption,
-} from "@/data/egoRules";
-
+const HANDS = ["Left", "Right", "Both"];
+const EGO_LOCATIONS = [
+  "table", "counter", "desk", "shelf", "floor", "bed", "chair",
+  "drawer", "cabinet", "box", "bag", "container", "sink", "stove",
+];
 
 export default function CaptionBuilderPage() {
+  const [actions, setActions] = useState<Action[]>([
+    { id: 1, verb: "Pick Up", object: "", hand: "Right", reference: "object", location: "" },
+  ]);
+  const [copied, setCopied] = useState(false);
+  const [savedCaption, setSavedCaption] = useState("");
 
+  // Load saved state
+  useEffect(() => {
+    const saved = loadData("caption_builder_actions");
+    if (saved) setActions(saved);
+  }, []);
 
-  const [verb,setVerb] = useState("");
+  useEffect(() => {
+    saveData("caption_builder_actions", actions);
+  }, [actions]);
 
-  const [item,setItem] = useState("");
+  // Derive computed values
+  const caption = generateCaption(actions);
+  const validation = validateActions(actions);
+  const score = calculateScore(validation);
+  const assistant = smartAssistant(actions);
+  const assistantSuggestions = assistant.suggestions;
+  const aiObjectSuggestions = assistant.objectSuggestions;
 
-  const [location,setLocation] = useState("");
-
-  const [hand,setHand] = useState("");
-
-  const [fixedCaption,setFixedCaption] = useState("");
-const [actionCount,setActionCount] =
-useState(1);
-
-
-const [verb2,setVerb2] =
-useState("");
-
-const [item2,setItem2] =
-useState("");
-
-const [location2,setLocation2] =
-useState("");
-
-const [hand2,setHand2] =
-useState("");
-
-
-
-const [verb3,setVerb3] =
-useState("");
-
-const [item3,setItem3] =
-useState("");
-
-const [location3,setLocation3] =
-useState("");
-
-const [hand3,setHand3] =
-useState("");
-
-
-
-  const selectedTemplate =
-    verbTemplates.find(
-      (v)=>v.verb === verb
+  function updateAction(id: number, field: keyof Action, value: string) {
+    setActions((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, [field]: value } : a))
     );
-
-
-
-
-  const createAction = (
-v:string,
-i:string,
-l:string,
-h:string
-)=>{
-
-const template =
-verbTemplates.find(
-(x)=>x.verb === v
-);
-
-
-if(!template || !i)
-return "";
-
-
-return template.template
-
-.replace(
-"{item}",
-i
-)
-
-.replace(
-"{location}",
-l
-)
-
-.replace(
-"{hand}",
-h
-?
-` with ${
-h === "both hands"
-?
-"both hands"
-:
-`the ${h}`
-}`
-:
-""
-);
-
-};
-
-
-
-
-
-const caption1 =
-createAction(
-verb,
-item,
-location,
-hand
-);
-
-
-
-const caption2 =
-createAction(
-verb2,
-item2,
-location2,
-hand2
-);
-
-
-
-const caption3 =
-createAction(
-verb3,
-item3,
-location3,
-hand3
-);
-
-
-
-
-const caption =
-[
-caption1,
-caption2,
-caption3
-]
-
-.filter(Boolean)
-
-.join(
-" and "
-);
-    selectedTemplate && item
-
-    ?
-
-    selectedTemplate.template
-      .replace(
-        "{item}",
-        item
-      )
-      .replace(
-        "{location}",
-        location
-      )
-      .replace(
-        "{hand}",
-        hand
-        ?
-
-        ` with ${
-          hand === "both hands"
-          ? "both hands"
-          : `the ${hand}`
-        }`
-
-        :
-
-        ""
-      )
-
-    :
-
-    "";
-
-
-
-
-  const validation =
-    validateCaption(
-      caption
-    );
-
-
-
-
-
-  function handleFixCaption(){
-
-    const fixed =
-      fixCaption(
-        caption
-      );
-
-
-    setFixedCaption(
-      fixed
-    );
-
   }
 
-
-
-
-
-
-  function saveHistory(){
-
-
-    if(!caption)
-    return;
-
-
-
-    const history =
-      JSON.parse(
-
-        localStorage.getItem(
-          "caption_history"
-        )
-        ||
-        "[]"
-
-      );
-
-
-
-    const newCaption = {
-
-      id:
-      Date.now(),
-
-      caption,
-
-      date:
-      new Date()
-      .toLocaleString(),
-
-      valid:
-      validation.valid,
-
-    };
-
-
-
-    localStorage.setItem(
-
-      "caption_history",
-
-      JSON.stringify(
-
-        [
-          newCaption,
-          ...history
-        ]
-
-      )
-
-    );
-
+  function addAction() {
+    if (actions.length >= 3) return;
+    const maxId = Math.max(...actions.map((a) => a.id));
+    setActions([
+      ...actions,
+      {
+        id: maxId + 1,
+        verb: "Put",
+        object: "",
+        hand: "Right",
+        reference: "it",
+        location: "",
+      },
+    ]);
   }
 
-
-
-
-
-
-  function saveFavorite(){
-
-
-    if(!caption)
-    return;
-
-
-
-    const favorites =
-      JSON.parse(
-
-        localStorage.getItem(
-          "caption_favorites"
-        )
-        ||
-        "[]"
-
-      );
-
-
-
-    const newFavorite = {
-
-      id:
-      Date.now(),
-
-      caption,
-
-      date:
-      new Date()
-      .toLocaleString(),
-
-    };
-
-
-
-    localStorage.setItem(
-
-      "caption_favorites",
-
-      JSON.stringify(
-
-        [
-          newFavorite,
-          ...favorites
-        ]
-
-      )
-
-    );
-
-
-    alert(
-      "Saved to favorites ⭐"
-    );
-
-
+  function removeAction(id: number) {
+    if (actions.length <= 1) return;
+    setActions((prev) => prev.filter((a) => a.id !== id));
   }
 
+  async function handleCopy() {
+    if (!caption) return;
+    await navigator.clipboard.writeText(caption);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
 
-
-
-
-
-
-  function copyCaption(){
-
-
-    navigator.clipboard.writeText(
-      caption
-    );
-
-
-    saveHistory();
-
-
-    alert(
-      "Caption copied"
-    );
-
-
+    // Save to history
+    const history = loadData("caption_history") || [];
+    history.unshift({ id: Date.now(), caption, date: new Date().toLocaleString(), valid: validation.length === 0, score });
+    saveData("caption_history", history.slice(0, 20));
   }
 
+  function saveFavorite() {
+    if (!caption) return;
+    const favorites = loadData("caption_favorites") || [];
+    if (!favorites.some((f: any) => (typeof f === "string" ? f : f.caption) === caption)) {
+      favorites.unshift({ id: Date.now(), caption, date: new Date().toLocaleString() });
+      saveData("caption_favorites", favorites.slice(0, 20));
+    }
+  }
 
+  // Suggested words per field
+  const suggestedVerbs = verbs.filter((v) =>
+    !actions.some((a) => a.verb === v.name) || actions.length === 1
+  ).slice(0, 12);
 
-
-
-
-
-  const filteredVerbs =
-    verbs.filter(
-
-      (v)=>
-
-      v.toLowerCase()
-      .includes(
-        verb.toLowerCase()
-      )
-
-    );
-
-
-
-
-
-  const filteredItems =
-    items.filter(
-
-      (i)=>
-
-      i.toLowerCase()
-      .includes(
-        item.toLowerCase()
-      )
-
-    );
-
-
-
-
-
-
+  const suggestedObjects = objects.filter(
+    (o) => !actions.some((a) => a.object?.toLowerCase() === o)
+  ).slice(0, 10);
 
   return (
-
-    <main className="
-    min-h-screen
-    bg-zinc-950
-    p-8
-    ">
-
-
-      <div className="
-      mx-auto
-      max-w-5xl
-      ">
-
-
-        <h1 className="
-        text-3xl
-        font-bold
-        text-white
-        ">
-
-          ✍️ Caption Builder
-
-        </h1>
-
-
-        <p className="
-        mt-2
-        text-zinc-400
-        ">
-
-          Create and save EGO captions.
-
-        </p>
-
-
-
-
-        <div className="
-        mt-8
-        rounded-3xl
-        border
-        border-zinc-800
-        bg-zinc-900/80
-        p-6
-        ">
-
-
-
-        <label className="text-white">
-
-          Verb Action
-
-        </label>
-
-
-
-        <input
-
-          value={verb}
-
-          onChange={(e)=>
-            setVerb(
-              e.target.value
-            )
-          }
-
-          placeholder="Type verb"
-
-          className="
-          mt-2
-          w-full
-          rounded-xl
-          border
-          border-zinc-700
-          bg-zinc-950
-          p-3
-          text-white
-          "
-
-        />
-
-
-
-        {verb && (
-
-          <div className="
-          mt-2
-          flex
-          flex-wrap
-          gap-2
-          ">
-
-
-          {filteredVerbs
-          .slice(0,8)
-          .map((v)=>(
-
-            <button
-
-              key={v}
-
-              onClick={()=>
-                setVerb(v)
-              }
-
-              className="
-              rounded-lg
-              bg-zinc-800
-              px-3
-              py-1
-              text-white
-              "
-
-            >
-
-              {v}
-
-            </button>
-
-          ))}
-
-
+    <div className="p-6 lg:p-8">
+      <div className="mx-auto max-w-7xl">
+        {/* Header */}
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-white">✍️ Caption Builder</h1>
+            <p className="mt-1 text-sm text-[color:var(--color-muted)]">
+              Build 1 subgoal with up to 3 actions. EGO format: Verb + the + Object + Destination + with the hand(s)
+            </p>
           </div>
-
-        )}
-                <label className="
-        mt-6
-        block
-        text-white
-        ">
-          Object
-        </label>
-
-
-
-        <input
-
-          value={item}
-
-          onChange={(e)=>
-            setItem(
-              e.target.value
-            )
-          }
-
-          placeholder="Type item"
-
-          className="
-          mt-2
-          w-full
-          rounded-xl
-          border
-          border-zinc-700
-          bg-zinc-950
-          p-3
-          text-white
-          "
-
-        />
-
-
-
-
-
-        {item && (
-
-          <div className="
-          mt-2
-          flex
-          flex-wrap
-          gap-2
-          ">
-
-
-          {filteredItems
-          .slice(0,10)
-          .map((i)=>(
-
-            <button
-
-              key={i}
-
-              onClick={()=>
-                setItem(i)
-              }
-
-              className="
-              rounded-lg
-              bg-zinc-800
-              px-3
-              py-1
-              text-white
-              "
-
-            >
-
-              {i}
-
-            </button>
-
-          ))}
-
-
+          <div className="text-right">
+            <p className="text-sm text-[color:var(--color-muted)]">Quality Score</p>
+            <p className={`text-2xl font-bold ${score >= 80 ? "text-[color:var(--color-success)]" : score >= 50 ? "text-[color:var(--color-warning)]" : "text-[color:var(--color-error)]"}`}>
+              {score}%
+            </p>
           </div>
-
-        )}
-
-
-
-
-
-
-        <label className="
-        mt-6
-        block
-        text-white
-        ">
-          Location
-        </label>
-
-
-
-        <select
-
-          value={location}
-
-          onChange={(e)=>
-            setLocation(
-              e.target.value
-            )
-          }
-
-          className="
-          mt-2
-          w-full
-          rounded-xl
-          bg-zinc-950
-          p-3
-          text-white
-          "
-
-        >
-
-          <option value="">
-
-            Select location
-
-          </option>
-
-
-
-          {locations.map((l)=>(
-
-            <option
-
-              key={l}
-
-              value={l}
-
-            >
-
-              {l}
-
-            </option>
-
-          ))}
-
-
-        </select>
-
-
-
-
-
-
-
-        <label className="
-        mt-6
-        block
-        text-white
-        ">
-          Hand
-        </label>
-
-
-
-
-        <select
-
-          value={hand}
-
-          onChange={(e)=>
-            setHand(
-              e.target.value
-            )
-          }
-
-          className="
-          mt-2
-          w-full
-          rounded-xl
-          bg-zinc-950
-          p-3
-          text-white
-          "
-
-        >
-
-
-          <option value="">
-
-            Select hand
-
-          </option>
-
-
-
-          {hands.map((h)=>(
-
-            <option
-
-              key={h}
-
-              value={h}
-
-            >
-
-              {h}
-
-            </option>
-
-          ))}
-
-
-        </select>
-
-
-
-
-
-
-
-
-        <div className="
-        mt-8
-        rounded-2xl
-        bg-zinc-950
-        p-5
-        ">
-
-
-          <p className="
-          text-sm
-          text-zinc-500
-          ">
-
-            Generated Caption
-
-          </p>
-
-
-
-
-          <p className="
-          mt-3
-          text-lg
-          text-white
-          ">
-
-            {caption ||
-            "Your caption will appear here"}
-
-          </p>
-
-
-
-
-
-
-          {caption && (
-
-            <div className="mt-4">
-
-
-              {
-              validation.valid
-
-              ?
-
-              <p className="
-              font-semibold
-              text-emerald-400
-              ">
-
-                ✅ EGO Approved
-
-              </p>
-
-
-              :
-
-              <div>
-
-                <p className="
-                font-semibold
-                text-red-400
-                ">
-
-                  ❌ Needs Fix
-
-                </p>
-
-
-
-                <ul className="
-                mt-2
-                list-disc
-                pl-5
-                text-red-300
-                ">
-
-
-                  {validation.errors.map(
-
-                    (error,index)=>(
-
-                      <li key={index}>
-
-                        {error}
-
-                      </li>
-
-                    )
-
+        </div>
+
+        {/* Suggested Words Bar */}
+        <div className="mb-6 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4">
+          <p className="mb-2 text-xs font-medium text-[color:var(--color-muted)]">💡 Suggested Verbs</p>
+          <div className="flex flex-wrap gap-1.5">
+            {suggestedVerbs.map((v: VerbRule) => (
+              <button
+                key={v.name}
+                onClick={() => {
+                  const firstAction = actions[0];
+                  if (firstAction) updateAction(firstAction.id, "verb", v.name);
+                }}
+                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-secondary)] px-2.5 py-1 text-xs text-[color:var(--color-muted)] transition-all hover:border-[color:var(--color-primary)] hover:text-white"
+              >
+                {v.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Main Grid */}
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* Left: Actions Builder */}
+          <div className="lg:col-span-2 space-y-4">
+            {actions.map((action, index) => (
+              <div
+                key={action.id}
+                className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 transition-all hover:border-[color:var(--color-primary)]"
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-white">
+                    Action {index + 1}
+                    {index === 0 && <span className="ml-2 text-xs text-[color:var(--color-primary)]">(Subgoal verb)</span>}
+                  </h3>
+                  {actions.length > 1 && (
+                    <button onClick={() => removeAction(action.id)} className="text-xs text-[color:var(--color-error)] hover:underline">
+                      Remove
+                    </button>
                   )}
+                </div>
 
+                <div className="grid grid-cols-2 gap-3">
+                  {/* Verb */}
+                  <div>
+                    <label className="mb-1 block text-xs text-[color:var(--color-muted)]">Verb *</label>
+                    <select
+                      value={action.verb}
+                      onChange={(e) => updateAction(action.id, "verb", e.target.value)}
+                      className="input-field text-sm"
+                    >
+                      {verbs.map((v: VerbRule) => (
+                        <option key={v.name} value={v.name}>{v.name}</option>
+                      ))}
+                    </select>
+                  </div>
 
-                </ul>
+                  {/* Hand */}
+                  <div>
+                    <label className="mb-1 block text-xs text-[color:var(--color-muted)]">Hand *</label>
+                    <div className="flex gap-1.5">
+                      {HANDS.map((h) => (
+                        <button
+                          key={h}
+                          onClick={() => updateAction(action.id, "hand", h)}
+                          className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition-all ${
+                            action.hand === h
+                              ? "bg-[color:var(--color-primary)] text-white"
+                              : "border border-[color:var(--color-border)] text-[color:var(--color-muted)] hover:border-[color:var(--color-primary)]"
+                          }`}
+                        >
+                          {h}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
+                  {/* Object */}
+                  <div>
+                    <label className="mb-1 block text-xs text-[color:var(--color-muted)]">Object *</label>
+                    <input
+                      value={action.object}
+                      onChange={(e) => updateAction(action.id, "object", e.target.value)}
+                      placeholder='e.g. "bottle", "shirt"'
+                      className="input-field text-sm"
+                      list={`objects-${action.id}`}
+                    />
+                    <datalist id={`objects-${action.id}`}>
+                      {objects.map((o) => (
+                        <option key={o} value={o} />
+                      ))}
+                    </datalist>
+                    {/* Object suggestions */}
+                    {action.object && (
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {suggestedObjects.slice(0, 5).map((o) => (
+                          <button
+                            key={o}
+                            onClick={() => updateAction(action.id, "object", o)}
+                            className="rounded border border-[color:var(--color-border)] px-1.5 py-0.5 text-[10px] text-[color:var(--color-muted)] hover:text-white"
+                          >
+                            {o}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
 
+                  {/* Reference (for actions 2+) */}
+                  {index > 0 && (
+                    <div>
+                      <label className="mb-1 block text-xs text-[color:var(--color-muted)]">Reference</label>
+                      <select
+                        value={action.reference}
+                        onChange={(e) => updateAction(action.id, "reference", e.target.value)}
+                        className="input-field text-sm"
+                      >
+                        <option value="it">it</option>
+                        <option value="them">them</option>
+                        <option value="object">Object Name</option>
+                      </select>
+                    </div>
+                  )}
+                  {index === 0 && <div />}
+
+                  {/* Location (conditional) */}
+                  <div className="col-span-2">
+                    <label className="mb-1 block text-xs text-[color:var(--color-muted)]">
+                      Destination {verbs.find((v: VerbRule) => v.name === action.verb)?.needsLocation ? "*" : "(optional)"}
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        value={action.location}
+                        onChange={(e) => updateAction(action.id, "location", e.target.value)}
+                        placeholder={verbs.find((v: VerbRule) => v.name === action.verb)?.preposition
+                          ? `e.g. "${verbs.find((v: VerbRule) => v.name === action.verb)?.preposition} the ..."`
+                          : "Destination not needed for this verb"}
+                        className="input-field flex-1 text-sm"
+                        list={`locations-${action.id}`}
+                      />
+                      <datalist id={`locations-${action.id}`}>
+                        {EGO_LOCATIONS.map((l) => (
+                          <option key={l} value={l} />
+                        ))}
+                      </datalist>
+                    </div>
+                    {/* Location suggestions */}
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {EGO_LOCATIONS.slice(0, 8).map((loc) => (
+                        <button
+                          key={loc}
+                          onClick={() => updateAction(action.id, "location", loc)}
+                          className="rounded border border-[color:var(--color-border)] px-1.5 py-0.5 text-[10px] text-[color:var(--color-muted)] hover:text-white"
+                        >
+                          {loc}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {/* Add Action Button */}
+            {actions.length < 3 && (
+              <button onClick={addAction} className="btn-ghost w-full py-3">
+                + Add Action ({actions.length}/3) — Merge up to 3 on transfer sequences
+              </button>
+            )}
+          </div>
+
+          {/* Right: Preview & Validation */}
+          <div className="space-y-4">
+            {/* Caption Preview */}
+            <div className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
+              <h2 className="mb-1 text-sm font-semibold text-white">📄 Subgoal Caption</h2>
+              <p className="mb-3 text-xs text-[color:var(--color-muted)]">EGO: Verb + the + Object + Destination + hand</p>
+
+              <div className="min-h-[80px] rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-secondary)] p-4">
+                {caption ? (
+                  <p className="text-sm leading-relaxed text-white">{caption}</p>
+                ) : (
+                  <p className="text-sm text-[color:var(--color-muted)]">Select a verb and object to build your caption...</p>
+                )}
               </div>
 
-              }
-
-
-            </div>
-
-          )}
-
-
-
-
-
-
-          {fixedCaption && (
-
-            <div className="
-            mt-5
-            ">
-
-
-              <p className="
-              text-sm
-              text-zinc-500
-              ">
-
-                Fixed Caption
-
-              </p>
-
-
-              <p className="
-              mt-2
-              text-lg
-              text-emerald-400
-              ">
-
-                {fixedCaption}
-
-              </p>
-
-
-            </div>
-
-          )}
-
-
-
-
-
-
-          {caption && (
-
-            <div className="
-            mt-5
-            flex
-            flex-wrap
-            gap-3
-            ">
-
-
-
-              <button
-
-                onClick={copyCaption}
-
-                className="
-                rounded-xl
-                bg-blue-600
-                px-5
-                py-3
-                font-semibold
-                text-white
-                "
-
-              >
-
-                Copy
-
-              </button>
-
-
-
-
-
-              <button
-
-                onClick={saveFavorite}
-
-                className="
-                rounded-xl
-                bg-emerald-600
-                px-5
-                py-3
-                font-semibold
-                text-white
-                "
-
-              >
-
-                ⭐ Save Favorite
-
-              </button>
-
-
-
-
-
-              {!validation.valid && (
-
-                <button
-
-                  onClick={handleFixCaption}
-
-                  className="
-                  rounded-xl
-                  bg-yellow-600
-                  px-5
-                  py-3
-                  font-semibold
-                  text-white
-                  "
-
-                >
-
-                  🔧 Fix Caption
-
+              <div className="mt-4 flex gap-2">
+                <button onClick={handleCopy} disabled={!caption} className="btn-primary flex-1">
+                  {copied ? "✅ Copied!" : "📋 Copy"}
                 </button>
-
-              )}
-
-
-
+                <button onClick={saveFavorite} disabled={!caption} className="btn-ghost">
+                  ⭐ Save
+                </button>
+              </div>
             </div>
 
-          )}
+            {/* Validation */}
+            <div className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
+              <h2 className="mb-1 text-sm font-semibold text-white">✅ Validation</h2>
+              <p className="mb-3 text-xs text-[color:var(--color-muted)]">EGO spec checks</p>
 
+              <div className="space-y-2">
+                {validation.length === 0 && caption && (
+                  <div className="rounded-md bg-[color:var(--color-success)]/10 px-3 py-2 text-xs text-[color:var(--color-success)]">
+                    🟢 All EGO rules passed
+                  </div>
+                )}
+                {validation.map((issue, i) => (
+                  <div
+                    key={i}
+                    className={`rounded-md px-3 py-2 text-xs ${
+                      issue.type === "error"
+                        ? "bg-[color:var(--color-error)]/10 text-[color:var(--color-error)]"
+                        : "bg-[color:var(--color-warning)]/10 text-[color:var(--color-warning)]"
+                    }`}
+                  >
+                    {issue.type === "error" ? "🔴" : "🟡"} {issue.message}
+                  </div>
+                ))}
+              </div>
+            </div>
 
+            {/* Smart Assistant */}
+            {assistantSuggestions.length > 0 && (
+              <div className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
+                <h2 className="mb-1 text-sm font-semibold text-white">🤖 Smart Assistant</h2>
+                <p className="mb-3 text-xs text-[color:var(--color-muted)]">Suggestions to improve</p>
+                <div className="space-y-2">
+                  {assistantSuggestions.map((s: string, i: number) => (
+                    <div key={i} className="rounded-md bg-[color:var(--color-warning)]/10 px-3 py-2 text-xs text-[color:var(--color-warning)]">
+                      ⚠️ {s}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
+            {/* EGO Spec Quick Reference */}
+            <div className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
+              <h3 className="mb-2 text-xs font-semibold text-white">📖 Subgoal Rules</h3>
+              <ul className="space-y-1 text-xs text-[color:var(--color-muted)]">
+                <li className="flex items-start gap-1.5">
+                  <span className="text-[color:var(--color-primary)]">•</span>
+                  <span>Imperative verb — "Pick up", not "picking up"</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <span className="text-[color:var(--color-primary)]">•</span>
+                  <span>Name a hand — left, right, or both</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <span className="text-[color:var(--color-primary)]">•</span>
+                  <span>"with", not "using"; "and", not "while"</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <span className="text-[color:var(--color-primary)]">•</span>
+                  <span>Every hand–object interaction described</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <span className="text-[color:var(--color-primary)]">•</span>
+                  <span>Generic object name — no brands</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <span className="text-[color:var(--color-primary)]">•</span>
+                  <span>Max 3 actions per subgoal (transfer sequences)</span>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
-
-
-        </div>
-
-
       </div>
-
-
-    </main>
-
+    </div>
   );
-
-
 }

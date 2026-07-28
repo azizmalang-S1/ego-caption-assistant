@@ -137,8 +137,9 @@ export default function BuilderWorkspace() {
     generateCaption(actions);
 
 
-  const suggestions =
+  const assistantData =
     smartAssistant(actions);
+  const suggestions = assistantData.suggestions;
 
 
 
