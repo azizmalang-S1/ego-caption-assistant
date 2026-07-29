@@ -1,25 +1,6 @@
 /**
  * Official EGO Subgoal Caption Rules
- * This file stores the requirements only.
- * Validation logic belongs in the Rule Engine.
+ * Canonical source: egoCanon.ts (EGO_MASTER_RULES)
  */
 
-export const subgoalRules = {
-  startsWithObservableVerb: true,
-
-  requiresObservableAction: true,
-
-  requiresObject: true,
-
-  allowPeriod: false,
-
-  allowGenericActions: false,
-
-  allowForbiddenWords: false,
-
-  requireSpecificObject: true,
-
-  requireVisibleAction: true,
-
-  requireHumanReadableCaption: true,
-};
+export { subgoalRules, maxActions, connectors } from "./egoCanon";

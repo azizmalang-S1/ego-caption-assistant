@@ -1,0 +1,2456 @@
+# EGO ACTION LIBRARY
+
+This file contains action templates only.
+
+Rules priority:
+EGO_MASTER_RULES.md > EGO_ACTION_LIBRARY.md
+
+Do not invent actions.
+Use only visible actions.
+Maximum 3 actions per subgoal.
+
+
+================================
+# ONE ACTION TEMPLATES
+================================
+
+Pick up the [object] with the right hand
+
+Pick up the [object] with the left hand
+
+Pick up the [object] with both hands
+
+Put the [object] on the [destination] with the right hand
+
+Put the [object] on the [destination] with the left hand
+
+Put the [object] on the [destination] with both hands
+
+Put the [object] into the [destination] with the right hand
+
+Put the [object] into the [destination] with the left hand
+
+Put the [object] into the [destination] with both hands
+
+
+================================
+# TWO ACTION TEMPLATES
+================================
+
+Pick up the [object] with the right hand and put the [object] on the [destination] with the right hand
+
+Pick up the [object] with the left hand and put the [object] into the [destination] with the left hand
+
+Pick up the [object] with both hands and put the [object] into the [destination] with both hands
+
+Pick up the [object] with the [hand] and fold the [object] with both hands
+
+
+================================
+# THREE ACTION TEMPLATES
+================================
+
+Pick up the [object] with the right hand, fold the [object] with both hands and put the [object] into the [destination] with both hands
+
+Pick up the [object] with the [hand], move the [object] with the [hand] and put the [object] into the [destination] with the [hand]
+
+Pick up the [object] with the [hand], pass the [object] to the other hand and put the [object] on the [destination] with the [hand]
+
+Open the [container] with the [hand], remove the [object] with the [hand] and put the [object] on the [destination] with the [hand]
+
+
+================================
+# OBJECT ACTION TEMPLATES
+================================
+
+
+## Laundry
+
+Pick up the shirt with the right hand
+
+Fold the shirt with both hands
+
+Put the shirt into the washing machine with both hands
+
+Pick up the towel with both hands, fold the towel with both hands and put the towel into the basket with both hands
+
+Hang the shirt with both hands
+
+Remove the shirt from the hanger with both hands
+
+Fold the pants with both hands
+
+Fold the towel with both hands
+
+Unfold the shirt with both hands
+
+Straighten the shirt with both hands
+
+Smooth the fabric with both hands
+
+Flatten the cloth with both hands
+
+Roll the towel with both hands
+
+Hang the pants with both hands
+
+Remove the pants from the hanger with both hands
+
+Put the clothes into the basket with both hands
+
+Put the clothes into the washing machine with both hands
+
+Pick up the clothes from the basket with both hands
+
+---
+
+## Kitchen
+
+Pick up the bread with both hands
+
+Spread the butter on the bread with the right hand
+
+Cut the bread with both hands
+
+Pick up the bottle with the right hand, pour water into the glass and put the bottle on the table with the right hand
+
+Pick up the spoon with the right hand, stir the soup and put the spoon on the table with the right hand
+
+
+---
+
+## Containers
+
+Open the box with both hands
+
+Remove the lid with both hands
+
+Attach the lid with both hands
+
+Close the container with both hands
+
+
+---
+
+## Electronics
+
+Pick up the USB adapter with the right hand
+
+Insert the USB adapter into the laptop with both hands
+
+Plug the charger into the outlet with both hands
+
+Remove the charger with both hands
+
+---
+
+## Cleaning
+
+Pick up the cloth with both hands
+
+Wipe the table with both hands
+
+Wipe the counter with both hands
+
+Wipe the sink with both hands
+
+Clean the mirror with both hands
+
+Clean the window with both hands
+
+Brush the shoes with both hands
+
+Scrub the pan with both hands
+
+Scrub the sink with both hands
+
+Dust the shelf with both hands
+
+Polish the table with both hands
+
+Dry the plate with both hands
+
+Wash the bowl with both hands
+
+Rinse the vegetables with both hands
+
+Squeeze the towel with both hands
+
+
+---
+
+## Food Preparation
+
+Pick up the knife with the right hand
+
+Pick up the vegetables with both hands
+
+Cut the vegetables with both hands
+
+Slice the tomato with both hands
+
+Slice the cucumber with both hands
+
+Chop the onion with both hands
+
+Dice the carrot with both hands
+
+Peel the potato with both hands
+
+Peel the banana with both hands
+
+Crack the egg with both hands
+
+Stir the soup with the right hand
+
+Mix the ingredients with both hands
+
+Spread the sauce with the right hand
+
+Spread the butter on the bread with the right hand
+
+Scoop the rice with the right hand
+
+Sprinkle the seasoning with the right hand
+
+Pour the liquid into the bowl with both hands
+
+
+---
+
+## Laundry Advanced
+
+Fold the pants with both hands
+
+Fold the towel with both hands
+
+Unfold the shirt with both hands
+
+Straighten the shirt with both hands
+
+Smooth the fabric with both hands
+
+Flatten the cloth with both hands
+
+Roll the towel with both hands
+
+Hang the pants with both hands
+
+Remove the pants from the hanger with both hands
+
+Put the clothes into the basket with both hands
+
+Put the clothes into the washing machine with both hands
+
+Pick up the clothes from the basket with both hands
+
+
+---
+
+## Office / Paper
+
+Pick up the paper with the right hand
+
+Hold the paper with both hands
+
+Open the notebook with both hands
+
+Close the notebook with both hands
+
+Turn the page with both hands
+
+Stack the papers with both hands
+
+Separate the papers with both hands
+
+Insert the paper into the folder with both hands
+
+Write on the paper with the right hand
+
+Draw on the paper with the right hand
+
+Erase the mark with the right hand
+
+Mark the paper with the right hand
+
+
+---
+
+## Bags / Containers Advanced
+
+Open the bag with both hands
+
+Close the bag with both hands
+
+Remove the lid with both hands
+
+Attach the lid with both hands
+
+Secure the lid with both hands
+
+Loosen the lid with both hands
+
+Tighten the lid with both hands
+
+Wrap the package with both hands
+
+Unwrap the package with both hands
+
+Remove the sticker with both hands
+
+Attach the sticker with both hands
+
+
+---
+
+## Electronics Advanced
+
+Pick up the cable with the right hand
+
+Hold the cable with both hands
+
+Insert the USB cable into the laptop with both hands
+
+Remove the USB cable with both hands
+
+Plug the charger into the laptop with both hands
+
+Unplug the charger with both hands
+
+Connect the cable with both hands
+
+Disconnect the cable with both hands
+
+Insert the memory card with both hands
+
+Remove the memory card with both hands
+
+Press the button with the right hand
+
+Press the control panel with the right hand
+
+Tap the screen with the right hand
+
+Swipe the screen with the right hand
+
+
+---
+
+## Movement / Object Handling
+
+Carry the box with both hands
+
+Move the chair with both hands
+
+Lift the basket with both hands
+
+Lower the basket with both hands
+
+Slide the box with both hands
+
+Push the box with both hands
+
+Pull the box with both hands
+
+Rotate the container with both hands
+
+Turn the bottle with both hands
+
+Twist the bottle cap with both hands
+
+Flip the notebook with both hands
+
+Stack the bowls with both hands
+
+Nest the containers with both hands
+
+Place the book on the shelf with both hands
+
+Place the plate on the table with both hands
+
+---
+
+## Fasteners
+
+Zip the bag with both hands
+
+Unzip the bag with both hands
+
+Button the shirt with both hands
+
+Unbutton the shirt with both hands
+
+---
+
+## Cleaning Advanced
+
+Pick up the cloth with both hands
+
+Wipe the table with both hands
+
+Wipe the counter with both hands
+
+Wipe the sink with both hands
+
+Clean the mirror with both hands
+
+Clean the window with both hands
+
+Brush the shoes with both hands
+
+Scrub the pan with both hands
+
+Scrub the sink with both hands
+
+Dust the shelf with both hands
+
+Polish the table with both hands
+
+Dry the plate with both hands
+
+Wash the bowl with both hands
+
+Rinse the vegetables with both hands
+
+Squeeze the towel with both hands
+
+
+---
+
+## Food Preparation Advanced
+
+Pick up the knife with the right hand
+
+Pick up the vegetables with both hands
+
+Cut the vegetables with both hands
+
+Slice the tomato with both hands
+
+Slice the cucumber with both hands
+
+Chop the onion with both hands
+
+Dice the carrot with both hands
+
+Peel the potato with both hands
+
+Peel the banana with both hands
+
+Crack the egg with both hands
+
+Stir the soup with the right hand
+
+Mix the ingredients with both hands
+
+Spread the sauce with the right hand
+
+Spread the butter on the bread with the right hand
+
+Scoop the rice with the right hand
+
+Sprinkle the seasoning with the right hand
+
+Pour the liquid into the bowl with both hands
+
+
+---
+
+## Office Advanced
+
+Pick up the paper with the right hand
+
+Hold the paper with both hands
+
+Open the notebook with both hands
+
+Close the notebook with both hands
+
+Turn the page with both hands
+
+Stack the papers with both hands
+
+Separate the papers with both hands
+
+Insert the paper into the folder with both hands
+
+Write on the paper with the right hand
+
+Draw on the paper with the right hand
+
+Erase the mark with the right hand
+
+Mark the paper with the right hand
+
+
+---
+
+## Bag Advanced
+
+Open the bag with both hands
+
+Close the bag with both hands
+
+Zip the backpack with both hands
+
+Unzip the backpack with both hands
+
+Wrap the package with both hands
+
+Unwrap the package with both hands
+
+Remove the sticker with both hands
+
+Attach the sticker with both hands
+
+
+---
+
+## Container Advanced
+
+Open the container with both hands
+
+Close the container with both hands
+
+Remove the lid with both hands
+
+Attach the lid with both hands
+
+Secure the lid with both hands
+
+Loosen the lid with both hands
+
+Tighten the lid with both hands
+
+Stack the containers with both hands
+
+Nest the containers with both hands
+
+
+---
+
+## Movement Advanced
+
+Carry the box with both hands
+
+Carry the basket with both hands
+
+Move the box with both hands
+
+Move the chair with both hands
+
+Lift the box with both hands
+
+Lift the basket with both hands
+
+Lower the box with both hands
+
+Lower the basket with both hands
+
+Slide the box with both hands
+
+Slide the container with both hands
+
+Push the box with both hands
+
+Pull the box with both hands
+
+
+---
+
+## Rotation Advanced
+
+Rotate the container with both hands
+
+Rotate the bottle with both hands
+
+Turn the knob with the right hand
+
+Turn the bottle with both hands
+
+Twist the bottle cap with both hands
+
+Twist the lid with both hands
+
+Flip the notebook with both hands
+
+Flip the object with both hands
+
+
+---
+
+## Insert / Connect Advanced
+
+Insert the USB adapter into the laptop with both hands
+
+Insert the cable into the device with both hands
+
+Plug the charger into the laptop with both hands
+
+Plug the cable into the outlet with both hands
+
+Unplug the charger with both hands
+
+Remove the USB cable with both hands
+
+Connect the cable with both hands
+
+Disconnect the cable with both hands
+
+
+---
+
+## Fastener Advanced
+
+Zip the bag with both hands
+
+Unzip the bag with both hands
+
+Button the shirt with both hands
+
+Unbutton the shirt with both hands
+
+Fasten the buckle with both hands
+
+Unfasten the buckle with both hands
+
+Tie the shoelaces with both hands
+
+Untie the shoelaces with both hands
+
+Snap the button with both hands
+
+Unsnap the button with both hands
+
+---
+
+## Clothing Advanced
+
+Put the jacket on the hanger with both hands
+
+Remove the jacket from the hanger with both hands
+
+Fold the jacket with both hands
+
+Unfold the jacket with both hands
+
+Straighten the jacket with both hands
+
+Put the blanket on the bed with both hands
+
+Fold the blanket with both hands
+
+Roll the blanket with both hands
+
+---
+
+## Doors / Drawers
+
+Open the drawer with both hands
+
+Close the drawer with both hands
+
+Open the cabinet with both hands
+
+Close the cabinet with both hands
+
+Pull the drawer with both hands
+
+Push the drawer with both hands
+
+---
+
+## Bottle / Lid Actions
+
+Pick up the bottle with both hands
+
+Open the bottle cap with both hands
+
+Close the bottle cap with both hands
+
+Twist the bottle cap with both hands
+
+Pour the liquid into the container with both hands
+
+Put the bottle on the table with both hands
+
+---
+
+## Plates / Dishes
+
+Pick up the plate with both hands
+
+Put the plate on the table with both hands
+
+Stack the plates with both hands
+
+Wash the plate with both hands
+
+Dry the plate with both hands
+
+Put the plate into the cabinet with both hands
+
+---
+
+## Surface Actions Advanced
+
+Place the book on the shelf with both hands
+
+Place the plate on the table with both hands
+
+Set the bottle on the table with both hands
+
+Set the bowl on the counter with both hands
+
+Stack the bowls with both hands
+
+Nest the containers with both hands
+
+================================
+# THREE ACTION COMBINATIONS
+================================
+
+Pick up → Fold → Put
+
+Pick up → Move → Put
+
+Pick up → Pass → Put
+
+Pick up → Pour → Put
+
+Pick up → Throw → Put
+
+Pick up → Straighten → Put
+
+Pick up → Lift → Put
+
+Pick up → Lower → Put
+
+Pick up → Slide → Put
+
+Open → Remove → Put
+
+Open → Remove → Close
+
+Open → Pick up → Close
+
+Open → Pick up → Put
+
+Open → Insert → Close
+
+Open → Take out → Close
+
+Remove → Move → Put
+
+Remove → Lift → Put
+
+Remove → Pass → Put
+
+Remove → Put → Pick up
+
+Insert → Connect → Close
+
+Insert → Plug → Close
+
+Unzip → Remove → Put
+
+Unzip → Pick up → Put
+
+Zip → Close → Put
+
+Fold → Lift → Put
+
+Fold → Stack → Put
+
+Stack → Move → Put
+
+Stack → Put
+
+Pour → Put → Close
+
+Pour → Place → Close
+
+Mix → Pour → Put
+
+Cut → Put → Move
+
+Cut → Slice → Put
+
+Slice → Put → Stack
+
+Wipe → Move → Put
+
+Clean → Put → Return
+
+Wash → Rinse → Put
+
+Rinse → Dry → Put
+
+Dry → Place → Put
+
+Hang → Remove → Fold
+
+Remove → Fold → Put
+
+Unfold → Straighten → Put
+
+Straighten → Fold → Put
+
+Connect → Insert → Close
+
+Plug → Connect → Charge
+
+Unplug → Remove → Put
+
+================================
+# ADDITIONAL ACTION COMBINATIONS
+================================
+
+Pick up → Hold → Put
+
+Pick up → Carry → Put
+
+Pick up → Lift → Put
+
+Pick up → Lower → Put
+
+Pick up → Rotate → Put
+
+Pick up → Flip → Put
+
+Pick up → Open → Put
+
+Pick up → Remove → Put
+
+Open → Pick up → Put
+
+Open → Remove → Put
+
+Open → Insert → Close
+
+Remove → Hold → Put
+
+Remove → Carry → Put
+
+Remove → Lift → Put
+
+Remove → Place → Put
+
+Move → Rotate → Put
+
+Move → Slide → Put
+
+Move → Push → Put
+
+Move → Pull → Put
+
+Fold → Place → Put
+
+Fold → Stack → Put
+
+Unfold → Straighten → Fold
+
+Pour → Place → Put
+
+Pour → Close → Put
+
+Cut → Move → Put
+
+Cut → Slice → Put
+
+Wash → Rinse → Dry
+
+Wash → Dry → Put
+
+Clean → Wipe → Put
+
+Wipe → Move → Put
+
+Zip → Close → Put
+
+Unzip → Remove → Put
+
+Insert → Connect → Put
+
+Connect → Insert → Close
+
+================================
+# OBJECT DESTINATION TEMPLATES
+================================
+
+Use clear destinations for Put actions.
+
+================================
+# CLOTHING DESTINATIONS
+================================
+
+Put the shirt into the washing machine with both hands
+
+Put the clothes into the basket with both hands
+
+Put the pants on the bed with both hands
+
+Put the jacket on the hanger with both hands
+
+Put the towel into the basket with both hands
+
+
+================================
+# KITCHEN DESTINATIONS
+================================
+
+Put the plate on the table with both hands
+
+Put the bowl on the counter with both hands
+
+Put the bottle on the table with both hands
+
+Put the spoon on the table with the right hand
+
+Put the food into the bowl with both hands
+
+
+================================
+# CONTAINER DESTINATIONS
+================================
+
+Put the object into the box with both hands
+
+Put the object into the container with both hands
+
+Put the lid on the container with both hands
+
+Put the item into the bag with both hands
+
+
+================================
+# ELECTRONICS DESTINATIONS
+================================
+
+Put the cable on the table with both hands
+
+Put the charger on the table with both hands
+
+Insert the USB adapter into the laptop with both hands
+
+Plug the charger into the outlet with both hands
+
+
+================================
+# GENERAL DESTINATIONS
+================================
+
+Put the object on the table with both hands
+
+Put the object on the shelf with both hands
+
+Put the object into the drawer with both hands
+
+Put the object into the cabinet with both hands
+
+Put the object beside the container with both hands
+
+================================
+# HAND USAGE RULES
+================================
+
+Use hand information only when visible and relevant.
+
+================================
+# RIGHT HAND
+================================
+
+Use when the action is mainly performed by the right hand.
+
+Examples:
+
+Pick up the bottle with the right hand
+
+Press the button with the right hand
+
+Write on the paper with the right hand
+
+
+================================
+# LEFT HAND
+================================
+
+Use when the action is mainly performed by the left hand.
+
+Examples:
+
+Pick up the object with the left hand
+
+Hold the item with the left hand
+
+Put the object on the table with the left hand
+
+
+================================
+# BOTH HANDS
+================================
+
+Use when both hands are actively involved.
+
+Examples:
+
+Pick up the box with both hands
+
+Fold the shirt with both hands
+
+Open the container with both hands
+
+
+================================
+# HAND TRANSITION RULE
+================================
+
+When the object moves from one hand to another:
+
+Describe the visible transfer.
+
+Example:
+
+Pick up the bottle with the right hand, pass the bottle to the left hand and put the bottle on the table with the left hand
+
+
+================================
+# DO NOT GUESS HAND USAGE
+================================
+
+Do not assign a hand if it is not visible.
+
+Wrong:
+
+Pick up the cup with the right hand
+
+(if the hand is unclear)
+
+
+Correct:
+
+Pick up the cup
+
+
+================================
+# HOLDING AND ACTION HAND
+================================
+
+When one hand holds and the other hand performs the action:
+
+Describe the active action hand.
+
+Example:
+
+Hold the bottle with the left hand and open the cap with the right hand
+
+
+================================
+# HAND CONSISTENCY
+================================
+
+Keep the same hand when the action continues.
+
+Example:
+
+Pick up the spoon with the right hand and stir the soup with the right hand
+
+================================
+# OBJECT NAMING RULES
+================================
+
+Use consistent object names throughout the caption.
+
+================================
+# SAME OBJECT RULE
+================================
+
+Keep the same object name when the action continues.
+
+Correct:
+
+Pick up the shirt with the right hand and fold the shirt with both hands
+
+Incorrect:
+
+Pick up the shirt with the right hand and fold the cloth with both hands
+
+
+================================
+# USE "IT" RULE
+================================
+
+Use "it" only when:
+
+- The same object was already mentioned.
+- The object is clear.
+- The next action refers to the exact same object.
+
+Correct:
+
+Pick up the bottle with the right hand and put it on the table with the right hand
+
+Correct:
+
+Pick up the bottle with the right hand and put it on the table with the right hand
+
+
+================================
+# DO NOT CHANGE OBJECT NAME
+================================
+
+Do not replace the object with a general word.
+
+Avoid:
+
+Item
+
+Thing
+
+Object
+
+Stuff
+
+
+Wrong:
+
+Pick up the shirt and fold the item
+
+
+Correct:
+
+Pick up the shirt and fold the shirt
+
+
+================================
+# OBJECT PRIORITY
+================================
+
+Use the most specific visible object name.
+
+Examples:
+
+Use:
+
+Shirt
+
+Towel
+
+Bottle
+
+Plate
+
+Spoon
+
+USB adapter
+
+
+Avoid:
+
+Clothing
+
+Container
+
+Food
+
+Device
+
+Tool
+
+
+================================
+# MULTIPLE OBJECTS
+================================
+
+When multiple objects exist, mention the exact object being acted on.
+
+Wrong:
+
+Pick up the object and put it into the drawer
+
+
+Correct:
+
+Pick up the spoon and put it into the drawer
+
+================================
+# PUT / DESTINATION RULES
+================================
+
+Use clear destinations for every Put action.
+
+================================
+# PUT REQUIRES DESTINATION
+================================
+
+"Put" must always include where the object goes.
+
+Correct:
+
+Put the shirt on the table with both hands
+
+Put the bottle into the container with the right hand
+
+
+Wrong:
+
+Put the shirt
+
+
+================================
+# ON VS INTO
+================================
+
+Use "on" when the object is placed on a surface.
+
+Examples:
+
+Put the plate on the table with both hands
+
+Put the shirt on the bed with both hands
+
+
+Use "into" when the object goes inside a container or space.
+
+Examples:
+
+Put the clothes into the basket with both hands
+
+Put the item into the drawer with both hands
+
+
+================================
+# MATCH THE VISIBLE DESTINATION
+================================
+
+Only describe the destination that is visible.
+
+Wrong:
+
+Put the shirt into the closet
+
+(if the closet is not visible)
+
+
+Correct:
+
+Put the shirt on the table with both hands
+
+
+================================
+# KEEP OBJECT AND DESTINATION CLEAR
+================================
+
+Avoid unclear destinations.
+
+Wrong:
+
+Put it there
+
+Put it away
+
+
+Correct:
+
+Put the bottle on the table with the right hand
+
+Put the clothes into the basket with both hands
+
+================================
+# ACTION ORDER RULES
+================================
+
+Keep actions in the same order as they happen in the video.
+
+================================
+# NATURAL ACTION FLOW
+================================
+
+Follow natural physical sequences.
+
+Preferred:
+
+Pick up → Fold → Put
+
+Pick up → Move → Put
+
+Pick up → Pass → Put
+
+Pick up → Pour → Put
+
+Open → Remove → Close
+
+Insert → Connect → Close
+
+Remove → Move → Put
+
+
+================================
+# AVOID WRONG ORDER
+================================
+
+Do not reverse the action sequence.
+
+Wrong:
+
+Put → Pick up → Fold
+
+Close → Open → Remove
+
+Move → Pick up → Put
+
+
+Correct:
+
+Pick up → Move → Put
+
+Open → Remove → Close
+
+
+================================
+# ACTION CONTINUITY
+================================
+
+Combine actions only when they are continuous.
+
+Correct:
+
+Pick up the shirt with the right hand, fold the shirt with both hands and put the shirt into the washing machine with both hands
+
+
+Separate actions when there is a clear break, pause, or different task.
+
+Example:
+
+Pick up the shirt
+
+(wait)
+
+Open the drawer
+
+
+================================
+# KEEP MAIN OBJECT FLOW
+================================
+
+Prefer actions involving the same main object.
+
+Correct:
+
+Pick up the towel with both hands, fold the towel with both hands and put the towel into the basket with both hands
+
+
+Avoid unrelated object changes.
+
+Wrong:
+
+Pick up the towel and open the cabinet
+
+================================
+# VERB ACTION PAIRS
+================================
+
+Use these patterns when selecting actions.
+
+================================
+# PICK / ACQUIRE OBJECT
+================================
+
+Pick up:
+Used when the hand takes an object from a surface or location.
+
+Examples:
+
+Pick up the shirt with the right hand
+
+Pick up the bottle with both hands
+
+
+================================
+# HOLD OBJECT
+================================
+
+Hold:
+Used when maintaining a grip on an object.
+
+Examples:
+
+Hold the box with both hands
+
+Hold the paper with the right hand
+
+
+================================
+# MOVE OBJECT
+================================
+
+Move:
+Used when changing an object's position without a more specific action.
+
+Examples:
+
+Move the box with both hands
+
+Move the chair with both hands
+
+
+================================
+# PUT / PLACE OBJECT
+================================
+
+Put:
+Used when placing an object in a destination.
+
+Must include destination.
+
+Examples:
+
+Put the shirt into the washing machine with both hands
+
+Put the bottle on the table with the right hand
+
+
+================================
+# OPEN / CLOSE CONTAINER
+================================
+
+Open:
+Used when creating access to a container.
+
+Examples:
+
+Open the drawer with the right hand
+
+Open the box with both hands
+
+
+Close:
+Used when closing a container.
+
+Examples:
+
+Close the drawer with the left hand
+
+Close the container with both hands
+
+
+================================
+# REMOVE / INSERT
+================================
+
+Remove:
+Used when taking an object out or separating an object.
+
+Examples:
+
+Remove the lid with both hands
+
+Remove the USB cable with both hands
+
+
+Insert:
+Used when placing an object inside another object.
+
+Examples:
+
+Insert the USB adapter into the laptop with both hands
+
+Insert the paper into the folder with both hands
+
+
+================================
+# ROTATION ACTIONS
+================================
+
+Rotate:
+Use when an object turns around.
+
+Turn:
+Use when rotating a specific object such as a knob.
+
+Twist:
+Use for caps, lids, or objects requiring twisting.
+
+Flip:
+Use when turning an object to another side.
+
+
+Examples:
+
+Rotate the container with both hands
+
+Turn the knob with the right hand
+
+Twist the bottle cap with both hands
+
+Flip the notebook with both hands
+
+
+================================
+# CLEANING ACTIONS
+================================
+
+Wipe:
+Used for removing dirt from a surface.
+
+Clean:
+Used for general cleaning action.
+
+Brush:
+Used when using a brush.
+
+Scrub:
+Used when applying force while cleaning.
+
+
+Examples:
+
+Wipe the table with both hands
+
+Brush the shoes with both hands
+
+Scrub the pan with both hands
+
+
+================================
+# FOOD ACTIONS
+================================
+
+Cut:
+General cutting action.
+
+Slice:
+Cutting into thin pieces.
+
+Chop:
+Cutting into smaller pieces.
+
+Dice:
+Cutting into cubes.
+
+Pour:
+Moving liquid into another container.
+
+Stir:
+Mixing liquid with a tool.
+
+Mix:
+Combining ingredients.
+
+
+================================
+# ACTION SPECIFICITY RULE
+
+Always choose the most specific visible verb.
+
+Prefer:
+
+Press instead of Touch
+
+Throw instead of Put
+
+Slide instead of Move
+
+Twist instead of Turn
+
+Slice instead of Cut when thin pieces are visible
+
+Do not use a generic verb when a specific action is visible.
+
+================================
+# REPEATED ACTION AND OBJECT RULES
+================================
+
+Use these rules when the same object or action appears multiple times.
+
+================================
+# REPEATED OBJECTS
+================================
+
+When multiple identical objects appear, use a differentiator only when needed.
+
+Use:
+
+Color:
+white shirt
+black shirt
+blue towel
+
+Pattern:
+striped shirt
+checkered shirt
+
+Material:
+plastic bowl
+glass bottle
+wooden spoon
+
+Size:
+small box
+large container
+
+
+Do not add unnecessary descriptions.
+
+Wrong:
+
+Pick up the soft blue cotton towel from the table
+
+Correct:
+
+Pick up the blue towel
+
+Material:
+
+plastic bowl
+glass bottle
+wooden spoon
+
+Size:
+
+small box
+large container
+
+================================
+# FINAL VALIDATION RULES
+================================
+
+Before creating a caption, check:
+
+================================
+# ACTION CHECK
+================================
+
+✓ Starts with a physical action verb
+
+✓ Action is visible in the video
+
+✓ No intention or purpose words
+
+✓ Maximum 3 actions per subgoal
+
+
+================================
+# OBJECT CHECK
+================================
+
+✓ Correct object name
+
+✓ Same object maintained during the action flow
+
+✓ Object is not replaced with unclear words
+
+✓ Use differentiator only when needed
+
+
+================================
+# HAND CHECK
+================================
+
+✓ Correct hand used
+
+✓ Use both hands only when visible
+
+✓ Do not guess hand usage
+
+
+================================
+# DESTINATION CHECK
+================================
+
+✓ Put actions have a clear destination
+
+✓ Correct use of "on" and "into"
+
+✓ Destination matches the visible location
+
+
+================================
+# CONNECTOR CHECK
+================================
+
+✓ Use "and" for 2 actions
+
+✓ Use comma + "and" for 3 actions
+
+✓ Never use "then"
+
+✓ One continuous sentence only
+
+
+================================
+# FINAL CAPTION CHECK
+================================
+
+The caption must:
+
+✓ Match the video
+
+✓ Follow natural action order
+
+✓ Use allowed verbs
+
+✓ Avoid forbidden verbs
+
+✓ Avoid unnecessary descriptions
+
+================================
+# OBJECT COUNT RULE
+================================
+
+================================
+# FORBIDDEN VERB CONTEXT RULES
+================================
+
+Avoid verbs that describe intention, thinking, checking, or general activity.
+
+================================
+# CAPTION QUALITY RULES
+================================
+
+Captions must be clear, short, and action-focused.
+
+================================
+# KEEP CAPTIONS NATURAL
+================================
+
+Use simple sentence structure.
+
+Correct:
+
+Pick up the bottle with the right hand and put the bottle on the table with the right hand
+
+
+Avoid:
+
+The person uses the right hand to perform the action of picking up the bottle and placing it on the table
+
+
+================================
+# DO NOT ADD EXTRA DETAILS
+================================
+
+Only include details that affect the action.
+
+Avoid unnecessary descriptions:
+
+Wrong:
+
+Pick up the small transparent plastic water bottle from the left side of the table
+
+Correct:
+
+Pick up the bottle with the right hand
+
+
+================================
+# KEEP OBJECT DETAILS ONLY WHEN NEEDED
+================================
+
+Include details when they help identify the object.
+
+Example:
+
+Pick up the blue towel
+
+(when multiple towels exist)
+
+
+Otherwise:
+
+Pick up the towel
+
+
+================================
+# AVOID LONG DESCRIPTIONS
+================================
+
+Do not describe:
+
+- Location details that do not affect the action
+- Appearance details that are not needed
+- Background information
+- Purpose of the action
+
+
+================================
+# CAPTION CONSISTENCY
+================================
+
+Use the same wording style across similar actions.
+
+Example:
+
+Pick up the shirt with the right hand
+
+Pick up the towel with the right hand
+
+Pick up the bottle with the right hand
+
+================================
+# INTENTION WORDS
+================================
+
+Do not use:
+
+Prepare
+
+Organize
+
+Arrange
+
+Set up
+
+Start
+
+Begin
+
+Finish
+
+Complete
+
+
+Wrong:
+
+Prepare the sandwich
+
+Correct:
+
+Pick up the bread with both hands
+
+
+================================
+# THINKING / OBSERVATION WORDS
+================================
+
+Do not use:
+
+Analyze
+
+Inspect
+
+Examine
+
+Review
+
+Check
+
+Observe
+
+Verify
+
+Confirm
+
+Monitor
+
+
+Wrong:
+
+Check the bottle
+
+Correct:
+
+Pick up the bottle with the right hand
+
+
+================================
+# GENERAL ACTION WORDS
+================================
+
+Do not use:
+
+Handle
+
+Manipulate
+
+Manage
+
+Work on
+
+Process
+
+
+Wrong:
+
+Handle the object
+
+Correct:
+
+Move the object with both hands
+
+
+================================
+# USE PHYSICAL ACTIONS ONLY
+================================
+
+Replace general verbs with visible actions.
+
+Examples:
+
+Handle → Pick up / Hold / Move
+
+Adjust → Rotate / Move / Straighten
+
+Arrange → Put / Stack
+
+Clean up → Wipe / Remove
+
+Prepare → Pick up / Cut / Pour
+
+Use numbers only when multiple identical objects are visible and the count is important.
+
+Use:
+
+Two plates
+
+Three bottles
+
+Two towels
+
+
+Do not add count when only one object is visible.
+
+Wrong:
+
+One shirt
+
+Correct:
+
+Shirt
+
+
+When identical objects are used one by one, use a differentiator only if needed.
+
+Example:
+
+Pick up the blue towel
+
+Pick up the white towel
+
+================================
+# USING "IT"
+================================
+
+Use "it" only when:
+
+- The same object was already mentioned.
+- The object is clear.
+- The next action refers to the exact same object.
+
+Correct:
+
+Pick up the bottle with the right hand and put it on the table with the right hand
+
+
+Do not use "it" when the object is unclear or changes.
+
+Wrong:
+
+Pick up the bottle and put it beside it
+
+
+Correct:
+
+Pick up the bottle and put the bottle beside the container
+
+
+================================
+# OBJECT NAME CONSISTENCY
+================================
+
+Keep the same object name throughout the action flow.
+
+Correct:
+
+Pick up the shirt with the right hand and fold the shirt with both hands
+
+
+Wrong:
+
+Pick up the shirt with the right hand and fold the cloth with both hands
+
+
+================================
+# SAME OBJECT REPEATED ACTIONS
+================================
+
+Do not repeat captions if the same action is continuous.
+
+Wrong:
+
+Pick up the towel
+
+Pick up the towel
+
+Pick up the towel
+
+Correct:
+
+Pick up the towel
+
+
+Create a new caption only when there is a new visible interaction.
+
+
+================================
+# IT PRONOUN RULES
+================================
+
+Use "it" only when referring to the exact same object.
+
+Allowed:
+
+Pick up the bottle with the right hand and put it on the table with the right hand
+
+
+Allowed:
+
+Pick up the shirt with both hands and fold it with both hands
+
+
+Do not use "it" when multiple objects exist.
+
+Wrong:
+
+Pick up the shirt and fold it
+
+(if there are multiple shirts)
+
+
+Use the full object name when the object is unclear.
+
+
+================================
+# MULTIPLE OBJECT RULES
+================================
+
+When different objects are involved:
+
+Keep each object name clear.
+
+Example:
+
+Pick up the white shirt and put it into the washing machine
+
+Pick up the black shirt and put it into the basket
+
+
+Do not switch object names randomly.
+
+Wrong:
+
+Pick up the shirt
+
+Later:
+
+Put the cloth into the drawer
+
+Correct:
+
+Pick up the shirt
+
+Put the shirt into the drawer
+
+
+================================
+# ACTION REPETITION RULE
+================================
+
+Do not add words like:
+
+Again
+
+Another
+
+More
+
+Continue
+
+Repeat
+
+
+Only describe the visible action.
+
+Example:
+
+Correct:
+
+Pick up the plate with the right hand
+
+Wrong:
+
+Pick up another plate again with the right hand
+
+
+================================
+# SUBGOAL SPLITTING RULES
+================================
+
+Use these rules to decide when actions should be combined or separated.
+
+================================
+# COMBINE ACTIONS WHEN
+================================
+
+Combine actions when:
+
+1. Actions are continuous.
+
+Example:
+
+Pick up the shirt
+
+↓
+
+Straighten the shirt
+
+↓
+
+Put the shirt into the washing machine
+
+
+Correct:
+
+Pick up the shirt with the right hand, straighten the shirt with both hands and put the shirt into the washing machine with both hands
+
+
+2. Actions involve the same main object.
+
+Example:
+
+Pick up the towel
+
+↓
+
+Fold the towel
+
+↓
+
+Put the towel on the shelf
+
+
+Correct:
+
+Pick up the towel with both hands, fold the towel with both hands and put the towel on the shelf with both hands
+
+
+3. Actions naturally belong to one task flow.
+
+Examples:
+
+Open → Pick up → Close
+
+Pick up → Move → Put
+
+Pick up → Pass → Put
+
+
+================================
+# SPLIT ACTIONS WHEN
+================================
+
+Create separate subgoals when:
+
+1. There is a long pause between actions.
+
+Example:
+
+Pick up shirt
+
+(wait)
+
+Open drawer
+
+Split into:
+
+Pick up the shirt
+
+Open the drawer
+
+
+2. The activity changes.
+
+Wrong:
+
+Pick up the shirt, cook food and clean the table
+
+
+Correct:
+
+Laundry subgoal
+
+Kitchen subgoal
+
+Cleaning subgoal
+
+
+3. The main object changes.
+
+Wrong:
+
+Pick up the shirt and open the cabinet
+
+
+Correct:
+
+Pick up the shirt
+
+Open the cabinet
+
+
+4. More than 3 meaningful actions happen.
+
+Wrong:
+
+Pick up → Fold → Move → Open → Put
+
+Correct:
+
+Subgoal 1:
+Pick up → Fold → Move
+
+Subgoal 2:
+Open → Put
+
+
+================================
+# DO NOT MERGE UNRELATED ACTIONS
+================================
+
+Avoid combining actions that are separate tasks.
+
+Wrong:
+
+Pick up the towel and press the microwave button
+
+
+Correct:
+
+Pick up the towel
+
+Press the microwave button
+
+
+================================
+# NATURAL ACTION FLOW
+================================
+
+Preferred sequences:
+
+Pick up → Fold → Put
+
+Open → Pick up → Close
+
+Pick up → Move → Put
+
+Remove → Move → Put
+
+Insert → Connect → Close
+
+Pick up → Pour → Put
+
+
+Avoid unnatural sequences:
+
+Put → Pick up → Open
+
+Close → Remove → Put
+
+Move → Pick up → Fold
+
+
+================================
+# MICRO ACTION RULE
+================================
+
+Do not split tiny movements into separate actions.
+
+Wrong:
+
+Reach
+
+Touch
+
+Grip
+
+Lift
+
+
+Correct:
+
+Pick up the object
+
+
+The action starts when the object is actually manipulated.
+
+
+================================
+# ACTION END RULE
+================================
+
+A subgoal ends when the action is complete.
+
+Examples:
+
+Put the shirt into the washing machine
+
+Ends when the shirt is released.
+
+Throw the trash into the bin
+
+Ends when the object leaves the hand.
+
+Open the drawer
+
+Ends when the drawer is opened.
+
+================================
+# ACTION GENERATION RULES
+================================
+
+When generating EGO caption suggestions:
+
+1. Always use allowed physical action verbs from EGO_MASTER_RULES.md.
+
+2. Prefer existing EGO_ACTION_LIBRARY.md templates before creating new captions.
+
+3. Only describe visible actions from the video.
+Do not guess intention, purpose, or hidden actions.
+
+4. Maximum 3 actions are allowed per subgoal.
+
+5. Keep actions in the exact order they happen in the video.
+
+6. Prefer one main object per subgoal.
+
+7. Keep the same object when multiple actions belong to the same object.
+
+8. Use the full object name when there is any ambiguity.
+
+9. Use "it" only when:
+   - The object was already mentioned in the previous action.
+   - The object is clear and unique.
+   - The next action refers to the exact same object.
+
+10. Do not force "it" usage.
+Using the full object name is always acceptable.
+
+11. Do not combine unrelated actions.
+
+Bad:
+Pick up the shirt, open the drawer and pick up the spoon
+
+Good:
+Pick up the shirt and fold the shirt
+
+12. Do not add actions that are not visible.
+
+Bad:
+Prepare the sandwich
+
+Good:
+Pick up the bread and spread the butter on the bread
+
+13. If an action is too short or incomplete, keep it as part of the natural sequence when possible.
+
+14. Use existing action combinations when the video matches.
+
+15. If no template matches, create a caption using:
+Action + Object + Hand + Destination (when required)
+
+16. Every "Put" action must include a clear destination.
+
+Bad:
+Put the shirt
+
+Good:
+Put the shirt into the washing machine
+
+17. Every caption must start with a physical action verb.
+
+18. Avoid intention-based words.
+
+Do not use:
+Prepare
+Organize
+Check
+Inspect
+Review
+Analyze
+Start
+Finish
+Complete
+
+19. Keep captions simple, observable, and consistent with EGO rules.
+
+
+================================
+# CAPTION CONNECTOR RULES
+================================
+
+Use direct action sequence connectors.
+
+Rules:
+
+1. Use one continuous sentence only for each subgoal.
+
+2. Never use "then".
+
+3. Never separate one subgoal into multiple sentences.
+
+4. Keep the exact action order from the video.
+
+5. Use "and" to connect 2 actions.
+
+6. Use comma + "and" to connect 3 actions.
+
+7. Do not add unnecessary words.
+
+8. Do not repeat the same action unless the action actually repeats in the video.
+
+9. Keep hand information when visible and relevant.
+
+10. Keep destination information for Put actions.
+
+
+Preferred Format:
+
+1 action:
+
+Pick up the shirt with the right hand
+
+
+2 actions:
+
+Pick up the shirt with the right hand and fold the shirt with both hands
+
+
+3 actions:
+
+Pick up the shirt with the right hand, straighten the shirt with both hands and put the shirt into the washing machine with both hands
+
+
+Avoid:
+
+Pick up the shirt with the right hand then fold the shirt with both hands
+
+
+Avoid:
+
+Pick up the shirt with the right hand.
+Fold the shirt with both hands.
+
+
+Correct:
+
+Pick up the shirt with the right hand and fold the shirt with both hands
+
+
+Correct:
+
+Pick up the towel with both hands, fold the towel with both hands and put the towel into the basket with both hands
+
+
+================================
+# END OF EGO ACTION LIBRARY
+================================

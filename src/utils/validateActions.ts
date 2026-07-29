@@ -1,5 +1,13 @@
 import { verbs } from "@/data/verbs";
 import { checkPronoun } from "@/utils/checkPronoun";
+import {
+  forbiddenVerbs,
+  allowedVerbs,
+  verbCorrections,
+  placementVerbs,
+  destinationRules,
+  handRules,
+} from "@/rule-library/egoCanon";
 
 interface Action {
   id: number;
@@ -15,25 +23,20 @@ interface Issue {
   message: string;
 }
 
-// Per EGO spec: banned verbs from the prohibited list
-const BANNED_VERBS = [
-  "analyze", "assess", "browse", "check", "choose", "compare", "confirm",
-  "count", "detail", "disengage", "ensure", "examine", "fine tune", "finesse",
-  "group", "inspect", "look", "match", "measure", "monitor", "observe",
-  "organize", "portion", "prepare", "reach for", "refine", "review", "rummage",
-  "search", "select", "survey", "test", "tune", "verify", "view", "weigh",
-  "begin", "complete", "continue", "finalize", "finish", "initiate", "maintain",
-  "start", "assemble", "fix", "handle", "manipulate", "pace", "perform",
-  "rearrange", "work", "unhang", "retrieve", "adjust", "additional", "again",
-  "another", "current", "extra", "final", "further", "more", "new", "old",
-  "other", "remaining", "specific",
-];
+const FORBIDDEN_SET = new Set(forbiddenVerbs.map((v) => v.toLowerCase()));
+const ALLOWED_SET = new Set(allowedVerbs.map((v) => v.toLowerCase()));
+const PLACEMENT_SET = new Set(placementVerbs.map((v) => v.toLowerCase()));
+const VALID_HAND_TOKENS = new Set(["right", "left", "both"]);
+
+function normalize(text: string): string {
+  return text.toLowerCase().trim().replace(/\s+/g, " ");
+}
 
 export function validateActions(actions: Action[]): Issue[] {
   const issues: Issue[] = [];
 
   actions.forEach((action, index) => {
-    const verbLower = action.verb.toLowerCase();
+    const verbLower = normalize(action.verb);
     const verbRule = verbs.find(
       (item) => item.name.toLowerCase() === verbLower
     );
@@ -47,57 +50,84 @@ export function validateActions(actions: Action[]): Issue[] {
       return;
     }
 
-    // --- Banned verb check (EGO spec) ---
-    if (BANNED_VERBS.includes(verbLower)) {
+    // --- Forbidden verbs (egoCanon / Master) ---
+    if (FORBIDDEN_SET.has(verbLower)) {
       issues.push({
         type: "error",
-        message: `"${action.verb}" is a banned verb per EGO specification`,
+        message: `"${action.verb}" is a forbidden verb per EGO Master rules`,
+      });
+    } else if (verbCorrections[verbLower]) {
+      const targets = verbCorrections[verbLower]
+        .map((t) => t.replace(/\b\w/g, (c) => c.toUpperCase()))
+        .join('" or "');
+      issues.push({
+        type: "error",
+        message:
+          verbLower === "grab"
+            ? `"Grab" is not allowed — use "Pick up"`
+            : verbLower === "transfer"
+              ? `"Transfer" is not allowed — use "Move" or "Pass" based on the visible action`
+              : `"${action.verb}" is not allowed — use "${targets}"`,
+      });
+    } else if (verbLower && !ALLOWED_SET.has(verbLower)) {
+      issues.push({
+        type: "error",
+        message: `"${action.verb}" is not an allowed EGO verb`,
       });
     }
 
-    // --- Verb must be imperative (EGO spec) ---
+    // --- Verb must be imperative ---
     if (verbLower.endsWith("ing")) {
       issues.push({
         type: "error",
         message: `"${action.verb}" must be imperative (no -ing). Use "${verbLower.replace(/ing$/, "")}" instead`,
       });
     }
-    if (verbLower.endsWith("s") && verbLower !== "press" && verbLower !== "toss") {
-      // crude check for 3rd person singular
-      const stem = verbLower.endsWith("es") ? verbLower.slice(0, -2) : verbLower.slice(0, -1);
-      if (verbs.some((v) => v.name.toLowerCase() === stem)) {
+
+    // --- Hand: never invent; validate only when provided ---
+    const handToken = normalize(action.hand);
+    if (handToken) {
+      if (!VALID_HAND_TOKENS.has(handToken)) {
         issues.push({
           type: "error",
-          message: `"${action.verb}" is in third person. Use imperative "${stem}" instead`,
+          message: `Invalid hand "${action.hand}". Use right, left, or both (${handRules.validHands.join(", ")}).`,
         });
       }
-    }
-
-    // --- Hand required per EGO spec ---
-    if (verbRule?.needsHand && !action.hand) {
+      if (handToken === "both" && handRules.allowBothHands === false) {
+        issues.push({
+          type: "error",
+          message: `"with both hands" is not allowed by current hand rules`,
+        });
+      }
+    } else if (verbRule?.needsHand && handRules.includeVisibleHand) {
+      // Flag missing hand when the verb library requires it — do not invent a value
       issues.push({
         type: "error",
-        message: `${action.verb}: every subgoal must name a hand (left, right, or both)`,
+        message: `${action.verb}: hand is required when visible (left, right, or both) — do not guess`,
       });
     }
 
     // --- First action must have object ---
-    if (index === 0 && !action.object) {
+    if (index === 0 && !action.object && action.reference !== "it") {
       issues.push({
         type: "error",
         message: "First action needs an object name",
       });
     }
 
-    // --- Location requirement ---
-    if (verbRule?.needsLocation && !action.location) {
+    // --- Destination (egoCanon placement verbs) — do not invent ---
+    const requiresDestination =
+      destinationRules.requireDestinationForPlacement &&
+      (PLACEMENT_SET.has(verbLower) || !!verbRule?.needsLocation);
+
+    if (requiresDestination && !action.location) {
       issues.push({
         type: "error",
-        message: `${action.verb} requires a destination (EGO: every "Put" action needs a destination)`,
+        message: `${action.verb} requires a destination (on = surface, into = container). Do not invent one.`,
       });
     }
 
-    // --- Object descriptions per EGO spec ---
+    // --- Object descriptions ---
     if (action.object && action.object.length > 30) {
       issues.push({
         type: "warning",
@@ -105,7 +135,6 @@ export function validateActions(actions: Action[]): Issue[] {
       });
     }
 
-    // --- Pronoun checks for subsequent actions ---
     if (index > 0 && !action.reference && !action.object) {
       issues.push({
         type: "warning",
@@ -114,9 +143,7 @@ export function validateActions(actions: Action[]): Issue[] {
     }
   });
 
-  // Pronoun rules
-  const pronounIssues = checkPronoun(actions);
-  issues.push(...pronounIssues);
+  issues.push(...checkPronoun(actions));
 
   return issues;
 }

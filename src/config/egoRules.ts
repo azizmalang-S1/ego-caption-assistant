@@ -1,3 +1,9 @@
+/**
+ * @deprecated Legacy config — unused by runtime paths.
+ * Prefer `@/rule-library/egoCanon` (allowedVerbs, forbiddenVerbs, maxActions, placementVerbs).
+ * Kept on disk for reference; do not import in new code.
+ */
+
 export const forbiddenWords = [
   "prepare",
   "check",

@@ -15,13 +15,15 @@ interface SuggestedCaptionCardProps {
   className?: string;
 }
 
+const EMPTY_ISSUES: ValidatorIssueInput[] = [];
+
 /**
  * Suggested Caption card — placement/readability UI only.
  * Internal scroll · sticky Use Suggestion / Copy.
  */
 export default function SuggestedCaptionCard({
   caption,
-  validatorIssues = [],
+  validatorIssues = EMPTY_ISSUES,
   onUseSuggestion,
   className = "",
 }: SuggestedCaptionCardProps) {
@@ -29,10 +31,22 @@ export default function SuggestedCaptionCard({
   const [dismissed, setDismissed] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const result = useMemo(
-    () => suggestCaption(caption, validatorIssues),
-    [caption, validatorIssues]
-  );
+  const result = useMemo(() => {
+    try {
+      return suggestCaption(caption, validatorIssues);
+    } catch {
+      return {
+        suggestion: "Pick up the [object] with the right hand",
+        suggestions: [
+          "Pick up the [object] with the right hand",
+          "Pick up the [object] with both hands",
+          "Pick up the [object] with the left hand",
+        ],
+        issues: [],
+        objectCandidates: [] as string[],
+      };
+    }
+  }, [caption, validatorIssues]);
 
   useEffect(() => {
     setDismissed(false);
@@ -83,17 +97,25 @@ export default function SuggestedCaptionCard({
 
   if (!result || dismissed) return null;
 
+  const suggestionText = result.suggestion || result.suggestions?.[0] || "";
+  const variantList =
+    result.suggestions?.length > 0
+      ? result.suggestions
+      : suggestionText
+        ? [suggestionText]
+        : [];
+
   if (
-    result.issues.length === 0 &&
-    result.objectCandidates.length === 0 &&
-    normalizeEq(result.suggestion, caption)
+    (result.issues?.length ?? 0) === 0 &&
+    (result.objectCandidates?.length ?? 0) === 0 &&
+    normalizeEq(suggestionText, caption)
   ) {
     return null;
   }
 
-  const variants = result.suggestions.length
-    ? result.suggestions
-    : [result.suggestion];
+  if (variantList.length === 0) return null;
+
+  const variants = variantList;
 
   return (
     <div

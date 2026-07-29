@@ -2,67 +2,80 @@ import type { AICaptionInput, AICaptionResult } from "@/types/ai";
 import { generateCaption } from "@/utils/generateCaption";
 import { formatCaption } from "@/utils/formatCaption";
 import { checkCaption } from "@/utils/checkCaption";
+import {
+  verbCorrections,
+  placementVerbs,
+  destinationRules,
+  preferredDestinationPreposition,
+} from "@/rule-library/egoCanon";
+import { needsLocation } from "@/utils/needsLocation";
 
 /**
- * Verbs that need a destination/position phrase.
- * For these verbs, the AI location data from camera position is included.
+ * Whether AI should attach a camera-derived location for this verb.
+ * Source: egoCanon placement rules + needsLocation (verbs.ts metadata).
  */
-const VERBS_NEED_DESTINATION = new Set([
-  "put",
-  "place",
-  "set down",
-  "pour",
-  "insert",
-  "stack",
-  "hang",
-  "move",
-  "push",
-  "pull",
-  "slide",
-  "transfer",
-  "scoop",
-  "spread",
-  "carry",
-  "plug",
-  "attach",
-]);
+function verbNeedsDestination(verb: string): boolean {
+  const value = verb.toLowerCase().trim();
+  if (!value) return false;
+  if (needsLocation(value)) return true;
+  if (
+    destinationRules.requireDestinationForPlacement &&
+    (placementVerbs.includes(value) ||
+      (destinationRules.corePlacementVerbs as readonly string[]).includes(value))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/** Apply Master corrections (Grab → Pick up; Transfer → Move / Pass). */
+function resolveAiVerb(verb: string, location: string): string {
+  const v = verb.toLowerCase().trim().replace(/\s+/g, " ");
+  const corrections = verbCorrections[v];
+  if (!corrections?.length) return verb;
+
+  if (v === "grab") return "Pick up";
+  if (v === "transfer") {
+    const loc = location.toLowerCase();
+    const preferPass =
+      loc.includes("hand") || loc.includes("left") || loc.includes("right");
+    return preferPass ? "Pass" : "Move";
+  }
+  const chosen = corrections[0];
+  return chosen.charAt(0).toUpperCase() + chosen.slice(1);
+}
 
 /**
  * Generate an EGO-compliant caption from AI-detected object data.
  *
  * Flow:
  * 1. Construct an Action[] from the user's verb/hand + detected object info
- * 2. Determine whether to include location based on verb type
- * 3. Run through existing generateCaption()
+ * 2. Determine whether to include location based on egoCanon placement rules
+ * 3. Run through existing generateCaption() (Builder core — unchanged)
  * 4. Run through existing checkCaption() for EGO validation
  * 5. Return caption + score + issues
  *
- * Key behaviour:
- * - For Pick Up / Grab / Remove / Hold: no location is added.
- *   The example "Pick up the black cable with the left hand" is the target.
+ * Key behavior:
+ * - For Pick Up / Remove / Hold: no location is added.
  * - For Put / Place / Pour / Insert / Stack / Hang / Move: location is added
  *   from camera position info when available.
  * - No hardcoded surface names ("table") — only the position descriptor is used.
- * - Color is always included when detected.
+ * - Color is included when detected (AI identity signal).
  */
 export function generateFromAI(input: AICaptionInput): AICaptionResult {
   const { verb, hand, selectedObject } = input;
-  const verbLower = verb.toLowerCase();
 
   // Determine the object name: prefer matchedObject from objects.ts, fall back to raw label
   const objectName = selectedObject.matchedObject || selectedObject.label;
 
   // If we detected a color, prepend it as a descriptor
-  // E.g. "black cable" instead of just "cable"
   const objectDisplay = selectedObject.color
     ? `${selectedObject.color} ${objectName}`
     : objectName;
 
-  // Build location string ONLY for verbs that need a destination
-  // Camera position analysis gives spatial hints ("left side of frame"),
-  // but for Pick Up/Grab/Remove we don't infer a source surface.
+  // Build location string ONLY for verbs that need a destination (egoCanon)
   let location = "";
-  if (VERBS_NEED_DESTINATION.has(verbLower) && selectedObject.position) {
+  if (verbNeedsDestination(verb) && selectedObject.position) {
     const pos = selectedObject.position;
     if (pos === "left") location = "left side";
     else if (pos === "right") location = "right side";
@@ -75,11 +88,13 @@ export function generateFromAI(input: AICaptionInput): AICaptionResult {
     else if (pos === "bottom-right") location = "lower-right";
   }
 
+  const resolvedVerb = resolveAiVerb(verb, location);
+
   // Build a single action (most AI captions use 1 action for simplicity)
   const actions = [
     {
       id: 1,
-      verb,
+      verb: resolvedVerb,
       object: objectDisplay,
       hand,
       reference: "object",
@@ -87,13 +102,24 @@ export function generateFromAI(input: AICaptionInput): AICaptionResult {
     },
   ];
 
-  // Generate the caption using the existing engine
+  // Generate via existing Builder engine (do not change generateCaption internals here)
   const rawCaption = generateCaption(actions);
 
-  // Format per EGO rules (first letter uppercase, rest lowercase, no period, etc.)
-  const caption = formatCaption(rawCaption);
+  // Format per EGO rules
+  let caption = formatCaption(rawCaption);
 
-  // Validate against existing EGO rules
+  // Align placement preposition when a concrete destination noun is present
+  if (location && verbNeedsDestination(resolvedVerb)) {
+    const prep = preferredDestinationPreposition(location);
+    caption = caption.replace(
+      new RegExp(
+        `\\b(on|into|to|from)\\s+the\\s+${location.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+        "gi"
+      ),
+      `${prep} the ${location}`
+    );
+  }
+
   const validation = checkCaption(caption);
 
   return {

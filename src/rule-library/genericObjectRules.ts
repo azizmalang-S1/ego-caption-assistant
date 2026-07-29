@@ -1,23 +1,6 @@
 /**
  * Official EGO Generic Object Rules
+ * Canonical source: egoCanon.ts (EGO_MASTER_RULES)
  */
 
-export const genericObjectRules = {
-  allowGenericObjects: false,
-
-  genericObjects: [
-    "item",
-    "object",
-    "thing",
-    "stuff",
-    "material",
-    "equipment",
-    "tool",
-    "container",
-    "food",
-    "clothes",
-    "clothing",
-  ],
-
-  requireSpecificObject: true,
-};
+export { genericObjectRules, objectRules, genericObjects } from "./egoCanon";

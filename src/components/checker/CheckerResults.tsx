@@ -5,6 +5,9 @@ import ScoreRing from "./ScoreRing";
 import CheckerIssueCard, { type CheckerIssue } from "./CheckerIssueCard";
 import SuggestedCaptionCard from "./SuggestedCaptionCard";
 import { CheckCheck, FileText, Lightbulb, Sparkles } from "@/utils/icons";
+import type { ValidatorIssueInput } from "@/utils/suggestCaption";
+
+const EMPTY_VALIDATOR_ISSUES: ValidatorIssueInput[] = [];
 
 export interface CheckerResultView {
   rule: string;
@@ -146,7 +149,7 @@ export default function CheckerResults({
         {onApplySuggestion && (
           <SuggestedCaptionCard
             caption={caption}
-            validatorIssues={result?.issues ?? []}
+            validatorIssues={result?.issues ?? EMPTY_VALIDATOR_ISSUES}
             onUseSuggestion={onApplySuggestion}
             className="checker-suggest-card mt-1.5 min-h-0 flex-1"
           />

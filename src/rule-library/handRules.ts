@@ -1,34 +1,13 @@
 /**
  * Official EGO Hand Rules
- * These rules describe when hand information
- * should or should not appear in a subgoal caption.
+ * Canonical source: egoCanon.ts (EGO_MASTER_RULES)
+ *
+ * Valid phrases only:
+ * - with the left hand
+ * - with the right hand
+ * - with both hands
+ *
+ * Never guess hand usage; both hands only when both act together.
  */
 
-export const handRules = {
-  /**
-   * Include the hand used when it is clearly visible
-   * and important to describe the action.
-   */
-  includeVisibleHand: true,
-
-  /**
-   * Allow both hands when both are actively
-   * performing the action.
-   */
-  allowBothHands: true,
-
-  /**
-   * Valid hand descriptions.
-   */
-  validHands: [
-    "with the left hand",
-    "with the right hand",
-    "with both hands",
-  ],
-
-  /**
-   * Do not mention hands that are not actively
-   * involved in the action.
-   */
-  ignoreInactiveHand: true,
-};
+export { handRules, handPhrases } from "./egoCanon";

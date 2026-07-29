@@ -1,3 +1,19 @@
+import {
+  forbiddenVerbs,
+  allowedVerbs,
+  verbCorrections,
+  placementVerbs,
+  destinationRules,
+  handRules,
+  handPhrases,
+  connectors,
+  maxActions,
+  objectRules,
+  actionTemplates,
+} from "@/rule-library/egoCanon";
+import { needsLocation } from "@/utils/needsLocation";
+import { PHASE3B_SEQUENCE_TEMPLATES } from "@/utils/builderCaptionHelpers";
+
 interface Action {
   id: number;
   verb: string;
@@ -7,64 +23,71 @@ interface Action {
   location: string;
 }
 
-// EGO spec: verbs that always need a destination
-const VERBS_NEED_DESTINATION = [
-  "put", "place", "set down", "pour", "scoop", "insert", "stack", "hang",
-  "move", "push", "pull", "transfer",
-];
+const FORBIDDEN_SET = new Set(forbiddenVerbs.map((v) => v.toLowerCase()));
+const ALLOWED_SET = new Set(allowedVerbs.map((v) => v.toLowerCase()));
 
-// EGO spec: prohibited verbs (from the Prohibited Subgoal Types document)
-const PROHIBITED_VERBS = [
-  "analyze", "assess", "browse", "check", "choose", "compare", "confirm",
-  "count", "detail", "disengage", "ensure", "examine", "fine tune", "finesse",
-  "group", "inspect", "look", "match", "measure", "monitor", "observe",
-  "organize", "portion", "prepare", "reach for", "refine", "review", "rummage",
-  "search", "select", "survey", "test", "tune", "verify", "view", "weigh",
-  "begin", "complete", "continue", "finalize", "finish", "initiate", "maintain",
-  "start", "assemble", "fix", "handle", "manipulate", "pace", "perform",
-  "rearrange", "work", "unhang", "retrieve", "adjust",
-];
+/** Verbs that commonly use both hands in Action Library templates. */
+const BOTH_HAND_HINT_VERBS = (() => {
+  const found = new Set<string>();
+  const pools = [
+    ...actionTemplates.oneAction,
+    ...actionTemplates.twoActions,
+    ...actionTemplates.threeActions,
+    ...PHASE3B_SEQUENCE_TEMPLATES.map((s) => s.pattern),
+  ];
+  for (const tmpl of pools) {
+    const lower = tmpl.toLowerCase();
+    if (!lower.includes("both hands")) continue;
+    // Capture verb immediately before "the [object] with both hands" or similar
+    const match = lower.match(
+      /\b([a-z]+(?:\s+[a-z]+)?)\s+the\s+(?:\[[^\]]+\]|\w+)\s+with both hands/
+    );
+    if (match) found.add(match[1].trim());
+  }
+  // Stable fallbacks seen in Action Library fold/carry patterns
+  found.add("fold");
+  found.add("carry");
+  found.add("roll");
+  found.add("stack");
+  return found;
+})();
 
-// EGO spec: verbs that use "both hands" vs individual hands
-const TWO_HANDED_VERBS = ["roll", "fold", "carry", "lift", "stack", "squeeze", "mix", "stir", "coil", "uncoil"];
+function normalizeVerb(verb: string): string {
+  return verb.toLowerCase().trim().replace(/\s+/g, " ");
+}
 
-// EGO: subject‑verb‑object suggestions
-const VERB_OBJECT_SUGGESTIONS: Record<string, string[]> = {
-  "pick up": ["bottle", "cup", "pen", "key", "spoon", "towel", "shirt", "book", "phone", "box"],
-  "put": ["bottle", "cup", "plate", "book", "towel", "shirt", "box", "bag", "container", "spoon"],
-  "fold": ["shirt", "towel", "pants", "blanket", "cloth", "paper", "napkin", "jacket"],
-  "wipe": ["table", "counter", "desk", "surface", "mirror", "window", "board"],
-  "pour": ["water", "oil", "milk", "juice", "soup", "rice", "granola"],
-  "cut": ["bread", "tomato", "paper", "cloth", "vegetable", "rope"],
-  "open": ["jar", "box", "door", "bag", "bottle", "container", "drawer"],
-  "close": ["jar", "box", "door", "bag", "bottle", "container", "drawer", "lid"],
-  "scrub": ["counter", "pan", "dish", "sink", "brush"],
-  "grab": ["spoon", "towel", "cup", "key", "pen", "remote"],
-  "remove": ["lid", "cap", "cover", "tag", "paper", "label"],
-  "transfer": ["key", "spoon", "pen", "coin", "object", "item"],
-  "hold": ["bottle", "cup", "plate", "towel", "box", "container"],
-  "spread": ["butter", "jam", "glue", "cream", "paste"],
-  "squeeze": ["towel", "sponge", "tube", "bottle"],
-  "stir": ["soup", "coffee", "mixture", "paint"],
-  "press": ["button", "key", "switch", "clip"],
-  "pull": ["drawer", "handle", "rope", "lever", "tab"],
-  "push": ["button", "drawer", "door", "cart", "box"],
-  "twist": ["cap", "lid", "knob", "grinder", "screwdriver"],
-  "roll": ["sock", "towel", "dough", "mat", "tape"],
-  "slide": ["tray", "drawer", "paper", "box"],
-  "stack": ["plate", "bowl", "box", "book", "towel", "shirt"],
-  "hang": ["shirt", "jacket", "towel", "bag", "coat"],
-  "insert": ["usb", "cable", "key", "card", "plug"],
-  "sweep": ["floor", "crumbs", "dirt"],
-  "scoop": ["rice", "granola", "flour", "sugar", "ice cream"],
-  "wrap": ["gift", "sandwich", "box", "food"],
-  "tape": ["paper", "box", "envelope", "wrapping paper"],
-  "tie": ["string", "rope", "bag", "lace", "ribbon"],
-  "write": ["note", "letter", "word", "name", "number"],
-  "light": ["candle", "match", "wick", "stove"],
-  "turn on": ["sink", "faucet", "lamp", "light", "stove", "tv"],
-  "turn off": ["sink", "faucet", "lamp", "light", "stove", "tv"],
-};
+/** Master verb corrections: Grab → Pick up; Transfer → Move / Pass */
+function correctionHint(verb: string, location: string): string | null {
+  const v = normalizeVerb(verb);
+  const targets = verbCorrections[v];
+  if (!targets || targets.length === 0) return null;
+
+  if (v === "grab") {
+    return `Use "Pick up" instead of "Grab"`;
+  }
+  if (v === "transfer") {
+    const loc = location.toLowerCase();
+    const preferPass =
+      loc.includes("hand") || loc.includes("left") || loc.includes("right");
+    const choice = preferPass ? "Pass" : "Move";
+    return `Use "${choice}" instead of "Transfer" (Master: Transfer → Move / Pass)`;
+  }
+  const labeled = targets.map((t) => t.replace(/\b\w/g, (c) => c.toUpperCase()));
+  return `Use "${labeled.join('" or "')}" instead of "${verb}"`;
+}
+
+function actionNeedsDestination(verb: string): boolean {
+  const v = normalizeVerb(verb);
+  if (needsLocation(v)) return true;
+  if (
+    destinationRules.requireDestinationForPlacement &&
+    (placementVerbs.includes(v) ||
+      (destinationRules.corePlacementVerbs as readonly string[]).includes(v))
+  ) {
+    return true;
+  }
+  return false;
+}
 
 export function smartAssistant(actions: Action[]): {
   suggestions: string[];
@@ -73,40 +96,63 @@ export function smartAssistant(actions: Action[]): {
   const suggestions: string[] = [];
   const objectSuggestions: string[] = [];
 
+  if (actions.length > maxActions) {
+    suggestions.push(
+      `🔴 Max ${maxActions} actions per subgoal (egoCanon.maxActions)`
+    );
+  }
+
   actions.forEach((action) => {
-    const verb = action.verb.toLowerCase();
+    const verb = normalizeVerb(action.verb);
     const idx = action.id;
 
-    // --- Prohibited verb check ---
-    if (PROHIBITED_VERBS.includes(verb)) {
+    // --- Forbidden / allowed verb check (egoCanon only) ---
+    if (FORBIDDEN_SET.has(verb)) {
       suggestions.push(
-        `🔴 "${action.verb}" is banned. Use a specific action verb (Pick Up, Put, Fold, Wipe, etc.)`
+        `🔴 "${action.verb}" is forbidden. Use a specific physical action verb (Pick up, Put, Fold, Wipe, etc.)`
       );
+    } else {
+      const hint = correctionHint(action.verb, action.location || "");
+      if (hint) {
+        suggestions.push(`🔴 ${hint}`);
+      } else if (verb && !ALLOWED_SET.has(verb)) {
+        suggestions.push(
+          `🔴 "${action.verb}" is not an allowed EGO verb. Use an approved physical action.`
+        );
+      }
     }
 
-    // --- Object required ---
-    if (!action.object) {
+    // --- Object required (egoCanon.objectRules) ---
+    if (objectRules.requireObject && !action.object) {
       suggestions.push(
         `⚠️ Action ${idx}: name the object. EGO: "Verb + the + Object + Destination + hand"`
       );
     }
 
-    // --- Hand required per EGO spec ---
-    if (!action.hand) {
+    // --- Hand required when handRules ask for visible hand ---
+    if (handRules.includeVisibleHand !== false && !action.hand) {
+      const examples =
+        (handRules.validHands || handPhrases).slice(0, 3).join(", ") ||
+        "with the right hand";
       suggestions.push(
-        `⚠️ Action ${idx}: every subgoal must name a hand`
+        `⚠️ Action ${idx}: every subgoal must name a hand (${examples})`
       );
     }
 
-    // --- Destination required ---
-    if (VERBS_NEED_DESTINATION.includes(verb) && !action.location) {
+    // --- Destination required (egoCanon placement / needsLocation) ---
+    if (actionNeedsDestination(verb) && !action.location) {
       suggestions.push(
         `⚠️ "${action.verb}" needs a destination (e.g. "on the table", "into the cup")`
       );
     }
 
-    // --- "Both hands" check ---
-    if (action.hand === "both" && !TWO_HANDED_VERBS.includes(verb)) {
+    // --- "Both hands" check from Action Library patterns ---
+    if (
+      action.hand === "both" &&
+      handRules.allowBothHands !== false &&
+      verb &&
+      !BOTH_HAND_HINT_VERBS.has(verb)
+    ) {
       suggestions.push(
         `💡 "${action.verb}" with both hands: if hands do different things, separate them (e.g. "Hold with left, Pick up with right")`
       );
@@ -120,39 +166,58 @@ export function smartAssistant(actions: Action[]): {
 
     // --- Object too verbose ---
     if (action.object && action.object.split(" ").length > 4) {
-      suggestions.push("💡 Object description too long. Keep it minimally descriptive per EGO spec");
+      suggestions.push(
+        "💡 Object description too long. Keep it minimally descriptive per EGO spec"
+      );
     }
   });
 
-  // --- AI: Suggest objects for the first verb ---
-  const firstVerb = actions[0]?.verb?.toLowerCase();
-  if (firstVerb && !actions[0]?.object) {
-    const aiSuggestions = VERB_OBJECT_SUGGESTIONS[firstVerb];
-    if (aiSuggestions) {
-      objectSuggestions.push(...aiSuggestions);
-    } else {
-      // Generic fallback
-      objectSuggestions.push(
-        ...["bottle", "cup", "plate", "towel", "shirt", "book", "box", "spoon", "key", "pen"]
-      );
-    }
+  // --- Suggest objects for the first verb ---
+  const firstVerb = normalizeVerb(actions[0]?.verb || "");
+  const lookupVerb =
+    firstVerb === "grab"
+      ? "pick up"
+      : firstVerb === "transfer"
+        ? "move"
+        : firstVerb;
+  if (lookupVerb && !actions[0]?.object) {
+    // Soft object hints from Action Library template nouns are not available;
+    // keep lightweight common-object prompts without a second verb list.
+    objectSuggestions.push(
+      ...["bottle", "cup", "plate", "towel", "shirt", "book", "box", "spoon", "key", "pen"]
+    );
   }
 
-  // --- Multi-action transfer check ---
+  // --- Multi-action sequence hints from Action Library templates ---
   if (actions.length >= 2) {
-    const hasPickUp = actions.some((a) => a.verb.toLowerCase() === "pick up");
-    const hasPut = actions.some((a) => a.verb.toLowerCase() === "put");
-    const hasTransfer = actions.some((a) => a.verb.toLowerCase() === "transfer");
+    const verbs = actions.map((a) => {
+      const v = normalizeVerb(a.verb);
+      if (v === "grab") return "pick up";
+      if (v === "transfer") return "move";
+      return v;
+    });
 
-    if (hasPickUp && hasPut && !hasTransfer && actions.length === 2) {
+    const matchesLibrary = PHASE3B_SEQUENCE_TEMPLATES.some(
+      (spec) =>
+        spec.verbs.length === verbs.length &&
+        spec.verbs.every((sv, i) => sv === verbs[i])
+    );
+
+    if (matchesLibrary) {
       suggestions.push(
-        "💡 Add a Transfer in the middle for: Pick up → Transfer → Put (max 3 actions per subgoal)"
+        "💡 Verb sequence matches an Action Library template — keep object/hand/destination consistent"
       );
-    }
-    if (actions.length === 3 && !hasTransfer) {
-      suggestions.push(
-        "💡 With 3 actions, use a Transfer sequence: Verb → Transfer → Put"
-      );
+    } else {
+      const hasPickUp = verbs.includes("pick up");
+      const hasPut = verbs.includes("put");
+      const hasMoveOrPass = verbs.includes("move") || verbs.includes("pass");
+      if (hasPickUp && hasPut && !hasMoveOrPass && actions.length === 2) {
+        suggestions.push(
+          connectors.forbidThen
+            ? '💡 Optional middle action: Pick up → Move / Pass → Put (max 3; join with "and", never "then")'
+            : "💡 Optional middle action: Pick up → Move / Pass → Put (max 3 actions per subgoal)"
+        );
+      }
     }
   }
 

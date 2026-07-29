@@ -306,7 +306,7 @@ select:focus {
 }
 
 .checker-validation-zone {
-  min-height: 0;
+  min-height: 12rem;
 }
 
 @media (max-height: 820px) {

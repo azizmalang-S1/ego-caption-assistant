@@ -1,23 +1,6 @@
 /**
  * Official EGO Caption Structure Rules
+ * Canonical source: egoCanon.ts (EGO_MASTER_RULES)
  */
 
-export const captionStructureRules = {
-  requireVerb: true,
-
-  requireObject: true,
-
-  allowMultipleActions: true,
-
-  requireChronologicalOrder: true,
-
-  allowAmbiguousReference: false,
-
-  requireReadableSentence: true,
-
-  allowFutureTense: false,
-
-  allowPastTense: false,
-
-  preferPresentTense: true,
-};
+export { captionStructureRules } from "./egoCanon";

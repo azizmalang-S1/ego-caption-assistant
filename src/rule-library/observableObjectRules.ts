@@ -1,21 +1,9 @@
 /**
  * Official EGO Observable Object Rules
+ * Canonical source: egoCanon.ts
+ *
+ * CONFLICT (documented in egoCanon): Master allows same-object "it";
+ * this legacy shape still has allowPronouns: false. Prefer pronounRules.
  */
 
-export const observableObjectRules = {
-  requireObject: true,
-
-  allowPronouns: false,
-
-  invalidObjects: [
-    "it",
-    "them",
-    "something",
-    "anything",
-    "everything",
-  ],
-
-  requireVisibleObject: true,
-
-  allowImpliedObject: false,
-};
+export { observableObjectRules, pronounRules } from "./egoCanon";

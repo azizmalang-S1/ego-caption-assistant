@@ -1,0 +1,3759 @@
+# EGO_MASTER_RULES.md
+
+# EGO CAPTION CHECKER MASTER RULES
+
+## SOURCE OF TRUTH
+
+This file is the main source of truth for EGO caption generation, validation, and suggestion behavior.
+
+All generated captions, suggestions, corrections, and validations must follow these rules.
+
+Do not create captions based on assumptions.
+Only describe visible physical actions.
+
+Priority:
+
+1. EGO_MASTER_RULES.md
+2. Existing rule-library
+3. Generated suggestions
+
+================================
+# 1. BASIC EGO CAPTION RULES
+================================
+
+## Caption Structure
+
+Every EGO caption must:
+
+- Start with a strong action verb.
+- Use imperative form.
+- Describe visible physical actions.
+- Follow the natural order of actions.
+- Have a clear beginning and end.
+- Use simple object names.
+- Avoid unnecessary descriptions.
+
+Example:
+
+Correct:
+Pick up the shirt with the right hand
+
+Incorrect:
+The person prepares the shirt
+
+
+================================
+# 2. THREE ACTION RULE
+================================
+
+Maximum actions per subgoal:
+
+3 meaningful actions only.
+
+Format:
+
+Action 1 + Action 2 + Action 3
+
+
+Allowed:
+
+Pick up → Fold → Put
+
+Open → Pick up → Close
+
+Pick up → Pass → Put
+
+
+Example:
+
+Pick up the shirt with the right hand, straighten the shirt with both hands and put it into the washing machine with both hands
+
+
+Not allowed:
+
+Pick up → Walk → Open → Put
+
+Split into multiple subgoals.
+
+
+================================
+# 3. KEEP ACTIONS CONNECTED
+================================
+
+Actions must happen continuously.
+
+Good:
+
+Pick up the towel, fold the towel and put it on the shelf
+
+
+Bad:
+
+Pick up the towel, answer the phone and put it away
+
+
+Do not combine unrelated activities.
+
+Example:
+
+Laundry → Kitchen
+
+Split into separate subgoals.
+
+
+================================
+# 4. ONE MAIN OBJECT RULE
+================================
+
+Prefer one primary object.
+
+Good:
+
+Pick up the shirt, straighten it and put it into the washing machine
+
+
+Avoid switching objects.
+
+Bad:
+
+Pick up the shirt, open the drawer and pick up the towel
+
+
+Only combine objects when they are naturally connected.
+
+
+================================
+# 5. DO NOT INVENT ACTIONS
+================================
+
+Only caption what is visible.
+
+Never assume.
+
+Do not add:
+
+- Intention
+- Purpose
+- Future actions
+- Results
+
+
+Bad:
+
+Wash the clothes
+
+Correct:
+
+Put the clothes into the washing machine
+
+
+Bad:
+
+Prepare the sandwich
+
+Correct:
+
+Spread mayonnaise on the bread
+
+
+================================
+# 6. ACTION MUST BE VISIBLE
+================================
+
+Caption starts when actual interaction happens.
+
+Do not caption:
+
+- Reaching
+- Hand movement without contact
+- Idle movement
+- Waiting
+
+
+Example:
+
+Hand moves toward cup.
+
+No caption.
+
+
+Hand touches and lifts cup.
+
+Caption:
+
+Pick up the cup with the right hand
+
+
+================================
+# 7. NATURAL ACTION ORDER
+================================
+
+Follow actual sequence.
+
+Correct:
+
+Open → Pick up → Put
+
+Incorrect:
+
+Put → Pick up → Open
+
+
+================================
+# 8. LOGICAL CUTTING RULE
+================================
+
+Split subgoals at natural completion points.
+
+Example:
+
+Laundry:
+
+Open washing machine
+
+↓
+
+Pick up clothes
+
+↓
+
+Put clothes inside
+
+↓
+
+Close lid
+
+↓
+
+Press button
+
+
+Cooking:
+
+Pick up bread
+
+↓
+
+Spread mayonnaise
+
+↓
+
+Place ham
+
+↓
+
+Place cheese
+
+↓
+
+Close sandwich
+
+
+Cleaning:
+
+Pick up towel
+
+↓
+
+Wipe table
+
+↓
+
+Put towel down
+
+
+================================
+# 9. SAME OBJECT CONTINUITY
+================================
+
+When possible, keep the same object throughout the subgoal.
+
+Good:
+
+Pick up the towel, fold it and put it on the shelf
+
+
+Bad:
+
+Pick up the towel, open cabinet and pick up bottle
+
+
+================================
+# 10. PUT RULE
+================================
+
+"Put" always requires destination.
+
+Correct:
+
+Put the shirt on the table
+
+Put the shirt into the drawer
+
+Put the clothes into the washing machine
+
+
+Incorrect:
+
+Put the shirt
+
+
+================================
+# 11. DESTINATION PREPOSITIONS
+================================
+
+Surface:
+
+Use:
+
+on
+
+
+Examples:
+
+on the table
+
+on the bed
+
+on the chair
+
+on the counter
+
+
+Container:
+
+Use:
+
+into
+
+
+Examples:
+
+into the drawer
+
+into the basket
+
+into the trash bin
+
+into the washing machine
+
+into the cabinet
+
+into the box
+
+
+================================
+# 12. OBJECT NAMING RULE
+================================
+
+Keep object names consistent.
+
+Do not alternate:
+
+shirt
+
+cloth
+
+garment
+
+
+Choose one and keep it.
+
+
+Use differentiators only when needed.
+
+Example:
+
+white shirt
+
+black shirt
+
+blue towel
+
+striped shirt
+
+
+================================
+# 13. HAND RULES
+================================
+
+Allowed:
+
+with the right hand
+
+with the left hand
+
+with both hands
+
+
+Only mention hands when visible and useful.
+
+
+Do not guess hand usage.
+
+
+Both hands means simultaneous action.
+
+Do not write:
+
+with both hands
+
+when only one hand is acting.
+
+
+================================
+# 14. HOLD RULE
+================================
+
+Use Hold only when a new holding action happens.
+
+Do not repeat continuous holding.
+
+Bad:
+
+Hold the towel
+
+Hold the towel
+
+Hold the towel
+
+
+Correct:
+
+Hold the towel with the right hand
+
+Pick up the towel and fold it
+
+
+================================
+# 15. PRONOUN RULE
+================================
+
+Use "it" only when the same object continues.
+
+Allowed:
+
+Pick up the cup and put it on the table
+
+
+Not allowed:
+
+Pick up the cup and put it on the plate
+
+
+If object changes, repeat object name.
+
+
+================================
+# 16. TENSE RULE
+================================
+
+Always use present imperative form.
+
+Correct:
+
+Pick up
+
+Put
+
+Fold
+
+Open
+
+Close
+
+
+Incorrect:
+
+Picking up
+
+Picked up
+
+Will pick
+
+
+================================
+
+================================
+# 17. SUGGESTION ENGINE RULES
+================================
+
+Suggestion generation must only use approved EGO verbs.
+
+Never invent actions.
+
+Unknown words are not actions.
+
+Example:
+
+Input:
+
+grab cup
+
+
+"grab" is not an allowed EGO verb.
+
+Convert to:
+
+Pick up the cup with the right hand
+
+
+================================
+# 18. SUGGESTION OUTPUT FORMAT
+================================
+
+When generating suggestions, always provide:
+
+Suggestion 1:
+Right hand version
+
+
+Suggestion 2:
+Both hands version
+
+
+Suggestion 3:
+Left hand version
+
+
+Do not remove these 3 suggestions.
+
+
+Example:
+
+Input:
+
+cup
+
+
+Output:
+
+Suggestion 1:
+Pick up the cup with the right hand
+
+
+Suggestion 2:
+Pick up the cup with both hands
+
+
+Suggestion 3:
+Pick up the cup with the left hand
+
+
+================================
+# 19. SUGGESTION 4 - PRONOUN IT RULE
+================================
+
+Suggestion 4 is only for the same object continuation.
+
+Use "it" only when:
+
+- Action 1 and Action 2 use the same object.
+- Action 3 continues the same object.
+- The object is already clearly identified.
+
+
+Example:
+
+Input:
+
+pick up cup and put
+
+
+Suggestions:
+
+1.
+Pick up the cup with the right hand and put the cup on the destination with the right hand
+
+
+2.
+Pick up the cup with both hands and put the cup on the destination with both hands
+
+
+3.
+Pick up the cup with the left hand and put the cup on the destination with the left hand
+
+
+4.
+Pick up the cup with the right hand and put it on the destination with the right hand
+
+
+================================
+# 20. WHEN NOT TO USE IT
+================================
+
+Never use "it" when the object changes.
+
+Wrong:
+
+Pick up the cup and put it on the table
+
+(if "it" refers to a different object)
+
+
+Correct:
+
+Pick up the cup and put the cup on the table
+
+
+Example:
+
+Pick up the shirt and put the towel on the bed
+
+Do not write:
+
+Pick up the shirt and put it on the bed
+
+
+Because the second object is towel.
+
+
+================================
+# 21. OBJECT MATCHING RULE
+================================
+
+Suggestion must match detected objects before creating actions.
+
+
+Object only input:
+
+Input:
+
+board
+
+
+Output:
+
+Pick up the board with the right hand
+
+
+Partial object:
+
+Input:
+
+cu
+
+
+Prefer:
+
+cup
+
+
+Related candidates:
+
+cup
+
+cup holder
+
+tea cup
+
+measuring cup
+
+
+Unknown text:
+
+Input:
+
+asdasdasd the cup
+
+
+Ignore unknown words.
+
+Output:
+
+Pick up the cup with the right hand
+
+
+================================
+# 22. MULTI ACTION COMPLETION RULE
+================================
+
+If input contains multiple valid actions:
+
+Create a maximum of 3 connected actions.
+
+
+Example:
+
+Input:
+
+pick up cup and put
+
+
+Generate:
+
+Pick up the cup with the right hand and put the cup on the destination with the right hand
+
+
+Example:
+
+Input:
+
+pick up throw put
+
+
+Generate:
+
+Pick up the object with the right hand, throw the object into the destination with the right hand and put the object on the destination with the right hand
+
+
+Do not stop after first action.
+
+
+================================
+# 23. ALLOWED EGO VERBS
+================================
+
+Only use approved physical action verbs.
+
+## Pick / Hold
+
+Pick up
+
+Hold
+
+Grip
+
+
+## Put / Place
+
+Put
+
+Place
+
+Set
+
+Return
+
+
+## Move
+
+Move
+
+Pass
+
+Push
+
+Pull
+
+Slide
+
+Lift
+
+Lower
+
+
+## Open / Close
+
+Open
+
+Close
+
+Unlock
+
+Lock
+
+
+## Rotation
+
+Rotate
+
+Turn
+
+Twist
+
+Flip
+
+
+## Remove / Separate
+
+Remove
+
+Take off
+
+Peel
+
+Unwrap
+
+Detach
+
+Separate
+
+
+## Insert / Connect
+
+Insert
+
+Plug
+
+Connect
+
+Attach
+
+
+## Fold / Cloth
+
+Fold
+
+Unfold
+
+Straighten
+
+Smooth
+
+Flatten
+
+Spread
+
+Stretch
+
+
+## Cleaning
+
+Wipe
+
+Clean
+
+Brush
+
+Scrub
+
+Dust
+
+Polish
+
+Dry
+
+Wash
+
+Rinse
+
+Squeeze
+
+
+## Pour / Transfer
+
+Pour
+
+Empty
+
+Dump
+
+Throw
+
+
+## Kitchen
+
+Cut
+
+Slice
+
+Chop
+
+Dice
+
+Crack
+
+Stir
+
+Mix
+
+Spread
+
+Scoop
+
+Sprinkle
+
+Season
+
+
+## Fasteners
+
+Zip
+
+Unzip
+
+Button
+
+Unbutton
+
+Fasten
+
+Unfasten
+
+Tie
+
+Untie
+
+Buckle
+
+Unbuckle
+
+Snap
+
+Unsnap
+
+
+## Writing / Drawing
+
+Write
+
+Draw
+
+Erase
+
+Mark
+
+
+## Electronics
+
+Press
+
+Tap
+
+Swipe
+
+Type
+
+Plug
+
+Unplug
+
+Charge
+
+
+## Laundry
+
+Iron
+
+Hang
+
+Roll
+
+
+## Containers
+
+Stack
+
+Nest
+
+
+================================
+# 24. FORBIDDEN VERBS
+================================
+
+Never use:
+
+Adjust
+
+Arrange
+
+Prepare
+
+Organize
+
+Start
+
+Begin
+
+Continue
+
+Finish
+
+Complete
+
+Handle
+
+Manipulate
+
+Check
+
+Inspect
+
+Examine
+
+Review
+
+Verify
+
+Confirm
+
+Monitor
+
+Analyze
+
+Assess
+
+Search
+
+Select
+
+Choose
+
+Reach for
+
+Retrieve
+
+
+These are not physical action descriptions.
+
+
+================================
+# 25. VERB CORRECTION RULE
+================================
+
+Replace generic verbs with specific physical actions.
+
+
+Instead of:
+
+Grab
+
+Use:
+
+Pick up
+
+
+Instead of:
+
+Transfer
+
+Use:
+
+Move
+
+Pass
+
+
+Instead of:
+
+Click
+
+Use:
+
+Press
+
+
+Instead of:
+
+Adjust
+
+Use:
+
+Straighten
+
+Smooth
+
+Flatten
+
+
+================================
+
+================================
+# 26. ADVANCED EGO RULES
+================================
+
+
+================================
+# 26.1 DO NOT COMBINE INDEPENDENT OBJECTS
+================================
+
+Avoid combining unrelated objects.
+
+Wrong:
+
+Pick up the towel and open the drawer
+
+
+Correct:
+
+Open the drawer
+
+↓
+
+Pick up the towel
+
+
+Only combine objects when they are naturally connected in one continuous action.
+
+
+================================
+# 26.2 EVERY ACTION MUST CHANGE OBJECT STATE
+================================
+
+Actions should create visible physical changes.
+
+Good:
+
+Open
+
+Close
+
+Fold
+
+Pour
+
+Insert
+
+Remove
+
+Throw
+
+
+Avoid actions with no visible change.
+
+
+================================
+# 26.3 DO NOT DESCRIBE SPEED
+================================
+
+Never use:
+
+Quickly
+
+Slowly
+
+Carefully
+
+Gently
+
+
+Only describe the physical action.
+
+
+================================
+# 26.4 DO NOT DESCRIBE EMOTION
+================================
+
+Never use:
+
+Carefully
+
+Patiently
+
+Confidently
+
+Nicely
+
+
+EGO captions describe actions only.
+
+
+================================
+# 26.5 DO NOT DESCRIBE PURPOSE
+================================
+
+Never describe why the action happens.
+
+
+Wrong:
+
+Prepare the table
+
+Organize the items
+
+Clean up the area
+
+
+Correct:
+
+Put the plate on the table
+
+
+================================
+# 26.6 DO NOT CAPTION IDLE MOVEMENT
+================================
+
+Hand movement without interaction is not an action.
+
+
+Example:
+
+Hand moves toward cup.
+
+No caption.
+
+
+Action begins when object is touched and manipulated.
+
+
+================================
+# 26.7 NEW INTERACTION = NEW ACTION
+================================
+
+A new physical interaction creates a new action.
+
+
+Example:
+
+Hold towel
+
+↓
+
+Start wiping towel
+
+↓
+
+Wipe is the new action.
+
+
+================================
+# 26.8 DO NOT SPLIT MICRO ACTIONS
+================================
+
+Do not separate small movements.
+
+
+Wrong:
+
+Reach
+
+Touch
+
+Grip
+
+Lift
+
+
+Correct:
+
+Pick up
+
+
+================================
+# 26.9 DO NOT MERGE DISTANT ACTIONS
+================================
+
+If actions have a long pause or unrelated movement:
+
+Split into separate subgoals.
+
+
+================================
+# 26.10 OBJECT NAME CONSISTENCY
+================================
+
+Use the same object name throughout.
+
+
+Wrong:
+
+shirt
+
+cloth
+
+garment
+
+
+Correct:
+
+shirt
+
+
+================================
+# 26.11 KEEP SAME TENSE
+================================
+
+Always use imperative form.
+
+
+Correct:
+
+Pick up
+
+Put
+
+Fold
+
+
+Wrong:
+
+Picking up
+
+Picked up
+
+Will pick
+
+
+================================
+# 26.12 ARTICLE CONSISTENCY
+================================
+
+Use articles correctly.
+
+
+Correct:
+
+Pick up the towel
+
+
+Wrong:
+
+Pick up towel
+
+
+================================
+# 26.13 AVOID UNNECESSARY ADJECTIVES
+================================
+
+Do not add unnecessary descriptions.
+
+
+Wrong:
+
+Beautiful blue soft towel
+
+
+Correct:
+
+Blue towel
+
+
+Only use:
+
+Color
+
+Pattern
+
+Material
+
+Size
+
+
+when needed for identification.
+
+
+================================
+# 26.14 COLOR RULE
+================================
+
+Color is only a differentiator.
+
+
+Example:
+
+Two shirts:
+
+
+White shirt
+
+Black shirt
+
+
+Do not add color when only one object exists.
+
+
+================================
+# 26.15 PATTERN DESCRIPTION
+================================
+
+Allowed when needed:
+
+
+Striped shirt
+
+Checkered shirt
+
+Floral blanket
+
+Polka-dot cloth
+
+
+================================
+# 26.16 MATERIAL DESCRIPTION
+================================
+
+Allowed when needed:
+
+
+Plastic bowl
+
+Wooden spoon
+
+Metal pan
+
+Glass bottle
+
+
+================================
+# 26.17 SIZE DESCRIPTION
+================================
+
+Use size only when needed.
+
+
+Examples:
+
+Small box
+
+Large bowl
+
+Big towel
+
+
+================================
+# 26.18 HAND ACCURACY
+================================
+
+Never guess hand usage.
+
+Follow the actual video.
+
+
+Allowed:
+
+with the right hand
+
+with the left hand
+
+with both hands
+
+
+================================
+# 26.19 BOTH HANDS RULE
+================================
+
+"With both hands" means both hands act together.
+
+
+Do not use both hands when only one hand interacts.
+
+
+================================
+# 26.20 HOLD RULE
+================================
+
+Hold is only for a new grasp action.
+
+
+Do not repeat:
+
+
+Hold the towel
+
+Hold the towel
+
+Hold the towel
+
+
+================================
+# 26.21 ONE SENTENCE RULE
+================================
+
+Each subgoal must be one sentence.
+
+
+Correct:
+
+Pick up the towel with the right hand, fold the towel with both hands and put it on the shelf with both hands
+
+
+Wrong:
+
+Pick up the towel.
+
+Fold it.
+
+Put it away.
+
+
+================================
+# 26.22 COMMA RULE
+================================
+
+Three actions must be separated clearly.
+
+
+Correct:
+
+Pick up the towel with the right hand, fold the towel with both hands and put it on the shelf with both hands
+
+
+================================
+# 26.23 DO NOT OVER-DESCRIBE
+================================
+
+Avoid unnecessary details.
+
+
+Wrong:
+
+Pick up the soft blue cotton towel from the wooden table
+
+
+Correct:
+
+Pick up the blue towel
+
+
+================================
+# 26.24 LOCATION RULE
+================================
+
+Do not mention source location unless necessary.
+
+
+Usually:
+
+Pick up the spoon
+
+
+Not:
+
+Pick up the spoon from the left side of the table
+
+
+================================
+# 26.25 DESTINATION ONLY FOR PLACEMENT
+================================
+
+Destination is required for:
+
+Put
+
+Place
+
+Set
+
+
+Examples:
+
+Put on the table
+
+Put into the drawer
+
+
+================================
+# 26.26 WORDING CONSISTENCY
+================================
+
+Keep the same wording.
+
+
+Do not change:
+
+trash bin
+
+to:
+
+garbage can
+
+
+================================
+# 26.27 NEVER INVENT OBJECTS
+================================
+
+Only caption visible objects.
+
+
+================================
+# 26.28 DO NOT CAPTION PAST ACTIONS
+================================
+
+Only describe actions inside the current clip.
+
+
+================================
+# 26.29 DO NOT PREDICT FUTURE ACTIONS
+================================
+
+Caption current visible action only.
+
+
+================================
+# 26.30 STANDALONE SUBGOAL
+================================
+
+Every caption must make sense by itself.
+
+
+================================
+# 26.31 CONCRETE VERBS
+================================
+
+Prefer:
+
+Pick up
+
+Hold
+
+Move
+
+Put
+
+Press
+
+Open
+
+Close
+
+
+Avoid generic descriptions.
+
+
+================================
+# 26.32 REPEATED ACTION RULE
+================================
+
+Do not repeat the same action unless it is a new interaction.
+
+
+Wrong:
+
+Pick up the towel
+
+Pick up the towel
+
+Pick up the towel
+
+
+Correct:
+
+Pick up the first towel
+
+Pick up the second towel
+
+
+================================
+# 26.33 REACHING RULE
+================================
+
+Do not caption reaching.
+
+
+Action starts after contact.
+
+
+================================
+# 26.34 CONTACT RULE
+================================
+
+Object interaction begins when contact happens.
+
+
+================================
+# 26.35 RELEASE RULE
+================================
+
+Placement action ends when the object is released.
+
+
+================================
+# 26.36 SIMPLE OBJECT NAMES
+================================
+
+Prefer:
+
+shirt
+
+towel
+
+USB adapter
+
+basket
+
+drawer
+
+
+Avoid long descriptions.
+
+
+================================
+# 26.37 PAUSE RULE
+================================
+
+Long pauses require separate subgoals.
+
+
+================================
+# 26.38 CONTEXT RULE
+================================
+
+Do not create captions that depend on previous clips.
+
+
+================================
+# 26.39 SPECIFIC ACTION RULE
+================================
+
+Use the most accurate visible verb.
+
+
+Examples:
+
+Press instead of touch
+
+Throw instead of put
+
+Slide instead of move
+
+Twist instead of turn
+
+
+================================
+# 26.40 NATURAL COMPLETION RULE
+================================
+
+End subgoal when the action is complete.
+
+Do not cut during the middle of an action.
+
+
+================================
+
+================================
+# 27. EGO ACTION TEMPLATE LIBRARY
+================================
+
+These templates are reference patterns.
+
+IMPORTANT:
+- Replace object based on actual video.
+- Replace hand based on actual hand usage.
+- Replace destination based on actual location.
+- Never invent missing objects.
+- Never generate actions that are not visible.
+
+================================
+# 27.1 PICK / HOLD / MOVE ACTIONS
+================================
+
+Pick up the object with the right hand
+
+Pick up the object with the left hand
+
+Pick up the object with both hands
+
+Hold the object with the right hand
+
+Hold the object with the left hand
+
+Hold the object with both hands
+
+Grip the object with the right hand
+
+Move the object with the right hand
+
+Move the object with the left hand
+
+Move the object with both hands
+
+Pass the object with the right hand
+
+Pass the object with the left hand
+
+Pass the object with both hands
+
+Lift the object with the right hand
+
+Lift the object with the left hand
+
+Lift the object with both hands
+
+Lower the object with the right hand
+
+Lower the object with the left hand
+
+Lower the object with both hands
+
+Slide the object with the right hand
+
+Slide the object with the left hand
+
+Slide the object with both hands
+
+Push the object with the right hand
+
+Push the object with the left hand
+
+Push the object with both hands
+
+Pull the object with the right hand
+
+Pull the object with the left hand
+
+Pull the object with both hands
+
+
+================================
+# 27.2 PUT / PLACE ACTIONS
+================================
+
+Put the object on the table with the right hand
+
+Put the object on the table with the left hand
+
+Put the object on the table with both hands
+
+
+Put the object into the container with the right hand
+
+Put the object into the container with the left hand
+
+Put the object into the container with both hands
+
+
+Place the object on the surface with the right hand
+
+Place the object on the surface with the left hand
+
+Place the object on the surface with both hands
+
+
+Set the object on the table with the right hand
+
+Set the object into the container with both hands
+
+
+================================
+# 27.3 OPEN / CLOSE ACTIONS
+================================
+
+Open the object with the right hand
+
+Open the object with the left hand
+
+Open the object with both hands
+
+
+Close the object with the right hand
+
+Close the object with the left hand
+
+Close the object with both hands
+
+
+Open the drawer with the right hand
+
+Close the drawer with the right hand
+
+Open the cabinet with both hands
+
+Close the cabinet with both hands
+
+Open the box with both hands
+
+Close the box with both hands
+
+Open the container with both hands
+
+Close the container with both hands
+
+
+================================
+# 27.4 FOLD / CLOTH ACTIONS
+================================
+
+Fold the shirt with both hands
+
+Fold the towel with both hands
+
+Fold the blanket with both hands
+
+Fold the pants with both hands
+
+
+Unfold the shirt with both hands
+
+Unfold the towel with both hands
+
+Unfold the blanket with both hands
+
+
+Straighten the shirt with both hands
+
+Straighten the pants with both hands
+
+Smooth the fabric with both hands
+
+Smooth the blanket with both hands
+
+Flatten the towel with both hands
+
+Flatten the fabric with both hands
+
+Spread the blanket with both hands
+
+Stretch the fabric with both hands
+
+Roll the towel with both hands
+
+
+================================
+# 27.5 CLEANING ACTIONS
+================================
+
+Wipe the table with both hands
+
+Wipe the countertop with both hands
+
+Wipe the sink with both hands
+
+Wipe the window with both hands
+
+
+Clean the mirror with both hands
+
+Clean the surface with both hands
+
+
+Brush the shoes with both hands
+
+Brush the mat with both hands
+
+
+Scrub the pan with both hands
+
+Scrub the sink with both hands
+
+
+Dust the shelf with both hands
+
+Polish the table with both hands
+
+
+Dry the plate with both hands
+
+Dry the dish with both hands
+
+
+Wash the bowl with both hands
+
+Rinse the vegetables with both hands
+
+Squeeze the towel with both hands
+
+
+================================
+# 27.6 POUR / TRANSFER / THROW ACTIONS
+================================
+
+Pour water into the bowl with both hands
+
+Pour water into the glass with both hands
+
+Pour liquid into the container with both hands
+
+
+Empty the basket with both hands
+
+Dump the trash into the trash bin with both hands
+
+Throw the object into the trash bin with both hands
+
+
+IMPORTANT:
+
+Throw and Put are different actions.
+
+Use Throw when the object is released through a throwing motion.
+
+Use Put when the object is placed normally.
+
+
+================================
+# 27.7 KITCHEN ACTIONS
+================================
+
+Cut the bread with both hands
+
+Cut the food with the right hand
+
+
+Slice the cucumber with both hands
+
+Slice the tomato with both hands
+
+
+Chop the onion with both hands
+
+Chop the vegetables with both hands
+
+
+Dice the carrot with both hands
+
+
+Peel the potato with both hands
+
+Peel the banana with both hands
+
+
+Crack the egg with both hands
+
+
+Stir the soup with the right hand
+
+Stir the ingredients with both hands
+
+
+Mix the ingredients with both hands
+
+
+Spread the butter with the right hand
+
+Spread the sauce with the right hand
+
+
+Scoop the rice with both hands
+
+
+Sprinkle the seasoning with both hands
+
+
+================================
+# 27.8 ELECTRONIC ACTIONS
+================================
+
+Insert the USB drive into the laptop with both hands
+
+Insert the memory card into the device with both hands
+
+
+Plug the charger into the outlet with both hands
+
+Plug the cable into the device with both hands
+
+
+Unplug the charger with both hands
+
+Disconnect the cable with both hands
+
+
+Connect the cable with both hands
+
+
+Press the button with the right hand
+
+Press the button with both hands
+
+
+Tap the screen with the right hand
+
+Swipe the screen with the right hand
+
+
+Type on the keyboard with both hands
+
+
+================================
+# 27.9 ROTATION ACTIONS
+================================
+
+Rotate the container with both hands
+
+Rotate the bottle with both hands
+
+Rotate the bowl with both hands
+
+
+Turn the knob with the right hand
+
+Turn the object with both hands
+
+
+Twist the bottle cap with both hands
+
+Twist the lid with both hands
+
+
+Flip the object with both hands
+
+
+================================
+# 27.10 FASTENER ACTIONS
+================================
+
+Zip the bag with both hands
+
+Unzip the bag with both hands
+
+
+Button the shirt with both hands
+
+Unbutton the shirt with both hands
+
+
+Fasten the buckle with both hands
+
+Unfasten the buckle with both hands
+
+
+Tie the shoelaces with both hands
+
+Untie the shoelaces with both hands
+
+
+Snap the button with both hands
+
+Unsnap the button with both hands
+
+
+================================
+# 27.11 STACK / CONTAINER ACTIONS
+================================
+
+Stack the bowls with both hands
+
+Stack the boxes with both hands
+
+Stack the containers with both hands
+
+
+Nest the bowls with both hands
+
+Nest the containers with both hands
+
+
+Remove the lid with both hands
+
+Attach the lid with both hands
+
+
+================================
+
+================================
+# 28. MULTI-ACTION TEMPLATE LIBRARY
+================================
+
+IMPORTANT:
+
+When multiple actions are detected:
+
+- Keep the complete action sequence.
+- Maximum of 3 meaningful actions.
+- Keep actions connected.
+- Prefer same object continuity.
+- Do not remove actions.
+- Do not replace the sequence with a simpler caption.
+
+
+================================
+# 28.1 TWO ACTION PATTERNS
+================================
+
+
+## Pick up + Put
+
+
+Pattern:
+
+Pick up the [object] with the [hand] and put the [object] on the [destination] with the [hand]
+
+
+Example:
+
+Pick up the shirt with the right hand and put the shirt into the washing machine with both hands
+
+
+--------------------------------
+
+
+## Pick up + Fold
+
+
+Pattern:
+
+Pick up the [object] with the [hand] and fold the [object] with both hands
+
+
+Example:
+
+Pick up the towel with the right hand and fold the towel with both hands
+
+
+--------------------------------
+
+
+## Pick up + Move
+
+
+Pattern:
+
+Pick up the [object] with the [hand] and move the [object] with the [hand]
+
+
+Example:
+
+Pick up the box with the right hand and move the box with both hands
+
+
+--------------------------------
+
+
+## Pick up + Throw
+
+
+Pattern:
+
+Pick up the [object] with the [hand] and throw the [object] into the [destination] with the [hand]
+
+
+Example:
+
+Pick up the plastic bag with the right hand and throw the plastic bag into the trash bin with both hands
+
+
+--------------------------------
+
+
+## Open + Pick up
+
+
+Pattern:
+
+Open the [object] with the [hand] and pick up the [object] with the [hand]
+
+
+Example:
+
+Open the drawer with the right hand and pick up the scissors with the right hand
+
+
+--------------------------------
+
+
+## Open + Pick up + Close
+
+
+Pattern:
+
+Open the [object] with the [hand], pick up the [object] with the [hand] and close the [object] with the [hand]
+
+
+Example:
+
+Open the drawer with the right hand, pick up the scissors with the right hand and close the drawer with the left hand
+
+
+
+================================
+# 28.2 THREE ACTION PATTERNS
+================================
+
+
+Maximum:
+
+3 actions only.
+
+
+Format:
+
+Action 1 + Action 2 + Action 3
+
+
+
+================================
+# PICK UP + FOLD + PUT
+================================
+
+
+Pattern:
+
+Pick up the [object] with the [hand], fold the [object] with both hands and put the [object] into the [destination] with both hands
+
+
+Example:
+
+Pick up the shirt with the right hand, fold the shirt with both hands and put the shirt into the drawer with both hands
+
+
+
+================================
+# PICK UP + STRAIGHTEN + PUT
+================================
+
+
+Pattern:
+
+Pick up the [object] with the [hand], straighten the [object] with both hands and put the [object] into the [destination] with both hands
+
+
+Example:
+
+Pick up the shirt with the right hand, straighten the shirt with both hands and put the shirt into the washing machine with both hands
+
+
+
+================================
+# PICK UP + THROW + PUT
+================================
+
+
+Pattern:
+
+Pick up the [object] with the [hand], throw the [object] into the [destination] with the [hand] and put the [object] on the [destination] with the [hand]
+
+
+Example:
+
+Pick up the plastic bag with the right hand, throw the plastic bag into the trash bin with the right hand and put the plastic bag into the trash bin with the right hand
+
+
+
+================================
+# PICK UP + PASS + PUT
+================================
+
+
+Pattern:
+
+Pick up the [object] with the [hand], pass the [object] to the other hand and put the [object] on the [destination] with the receiving hand
+
+
+Example:
+
+Pick up the USB adapter with the right hand, pass the USB adapter to the left hand and put the USB adapter into the laptop with the left hand
+
+
+
+================================
+# OPEN + PICK UP + CLOSE
+================================
+
+
+Pattern:
+
+Open the [container] with the [hand], pick up the [object] with the [hand] and close the [container] with the [hand]
+
+
+Example:
+
+Open the drawer with the right hand, pick up the scissors with the right hand and close the drawer with the left hand
+
+
+
+================================
+# 29. ACTION PARSER RULE
+================================
+
+
+When user types incomplete actions:
+
+Example:
+
+Input:
+
+pick up and throw and put
+
+
+System must detect:
+
+Action 1:
+Pick up
+
+
+Action 2:
+Throw
+
+
+Action 3:
+Put
+
+
+
+Do not generate only:
+
+Pick up the [object] with the right hand
+
+
+
+The complete action chain must be preserved.
+
+
+
+================================
+# 30. MISSING INFORMATION RULE
+================================
+
+
+If information is missing:
+
+Do not invent.
+
+
+Missing object:
+
+Use:
+
+[object]
+
+
+Missing destination:
+
+Use:
+
+[destination]
+
+
+
+Example:
+
+Input:
+
+Pick up and put
+
+
+Output:
+
+Pick up the [object] with the right hand and put the [object] on the [destination] with the right hand
+
+
+
+================================
+# 31. ACTION LIMIT RULE
+================================
+
+
+Maximum:
+
+3 actions.
+
+
+If input contains more than 3 actions:
+
+Use first 3 meaningful connected actions.
+
+
+Example:
+
+Pick up → Fold → Put
+
+
+Ignore unrelated extra actions.
+
+
+
+================================
+# 32. SAME OBJECT PRIORITY
+================================
+
+
+Prefer:
+
+Object → Action → Same object
+
+
+Example:
+
+Pick up the shirt, fold the shirt and put the shirt into the drawer
+
+
+
+Avoid unnecessary object switching.
+
+
+================================
+# 33. ACTION COMPLETION PRIORITY
+================================
+
+
+When completing incomplete captions:
+
+Priority order:
+
+
+1. Detect verb
+
+2. Detect object
+
+3. Detect destination
+
+4. Detect hand
+
+5. Complete missing actions
+
+
+Never add random objects.
+
+
+
+================================
+
+================================
+# 34. OBJECT PREDICTION RULES
+================================
+
+Object prediction must help complete incomplete captions.
+
+IMPORTANT:
+
+Never invent objects.
+
+Only use:
+
+1. Object typed by user
+2. Existing object library
+3. Visible object matches
+
+
+================================
+# 34.1 PARTIAL OBJECT MATCHING
+================================
+
+When user types incomplete object name:
+
+Search instantly.
+
+
+Example:
+
+Input:
+
+board
+
+
+Possible matches:
+
+board
+
+cutting board
+
+whiteboard
+
+keyboard
+
+
+
+Example:
+
+Input:
+
+cu
+
+
+Possible matches:
+
+cup
+
+cutting board
+
+container
+
+cushion
+
+
+Matching priority:
+
+1. Starts with typed letters
+
+2. Contains typed word
+
+3. Fuzzy matching
+
+
+
+================================
+# 34.2 OBJECT CONFIRMATION
+================================
+
+If object exists:
+
+Keep object name.
+
+
+Example:
+
+Input:
+
+pick up the mug
+
+
+Suggestion:
+
+Pick up the mug with the right hand
+
+
+
+If object is missing:
+
+Use:
+
+[object]
+
+
+
+Example:
+
+Input:
+
+pick up the
+
+
+Suggestion:
+
+Pick up the [object] with the right hand
+
+
+
+================================
+# 34.3 DO NOT INVENT OBJECTS
+================================
+
+
+Wrong:
+
+Input:
+
+Pick up the
+
+
+Output:
+
+Pick up the bottle with the right hand
+
+
+
+Correct:
+
+Pick up the [object] with the right hand
+
+
+
+Never add:
+
+bottle
+
+cup
+
+table
+
+chair
+
+unless detected.
+
+
+
+================================
+# 35. DESTINATION PREDICTION RULES
+================================
+
+
+Put actions require destination.
+
+
+Required format:
+
+Put + object + destination + hand
+
+
+
+Example:
+
+Put the cup on the table with the right hand
+
+
+Missing destination:
+
+Input:
+
+Pick up the mug and put
+
+
+Output:
+
+Pick up the mug with the right hand and put the mug on the [destination] with the right hand
+
+
+
+Never invent:
+
+table
+
+drawer
+
+box
+
+unless detected.
+
+
+
+================================
+# 36. HAND PREDICTION RULES
+================================
+
+
+When hand is missing:
+
+Generate hand variants.
+
+
+Suggestion 1:
+
+with the right hand
+
+
+Suggestion 2:
+
+with both hands
+
+
+Suggestion 3:
+
+with the left hand
+
+
+
+Do not use:
+
+with the both hands
+
+
+
+Correct:
+
+with both hands
+
+
+
+================================
+# 37. VALIDATION ASSISTANT RULES
+================================
+
+
+The suggestion assistant is NOT the validator.
+
+
+Validator decides:
+
+Valid
+
+Invalid
+
+
+Suggestion assistant only:
+
+- predicts missing information
+- provides corrections
+- generates EGO compliant alternatives
+
+
+
+Do not replace validation logic.
+
+
+
+================================
+# 38. MISSING ISSUE DETECTION
+================================
+
+
+Detect:
+
+
+Missing object
+
+
+Example:
+
+Input:
+
+Pick up the
+
+
+Issue:
+
+Missing object
+
+
+
+--------------------------------
+
+
+Missing hand
+
+
+Example:
+
+Input:
+
+Pick up the mug
+
+
+Issue:
+
+Missing hand
+
+
+
+--------------------------------
+
+
+Missing destination
+
+
+Example:
+
+Input:
+
+Put the mug
+
+
+Issue:
+
+Missing destination
+
+
+
+--------------------------------
+
+
+Incomplete second action
+
+
+Example:
+
+Input:
+
+Pick up the mug and put
+
+
+Issue:
+
+Incomplete second action
+
+
+
+--------------------------------
+
+
+Multiple actions detected
+
+
+Example:
+
+Input:
+
+Pick up mug and fold and put
+
+
+Issue:
+
+Multiple actions detected
+
+
+
+================================
+# 39. EGO PERIOD RULE
+================================
+
+
+IMPORTANT:
+
+For EGO subgoals:
+
+DO NOT suggest missing periods.
+
+
+
+Wrong suggestion:
+
+Add a period between actions.
+
+
+
+Incorrect:
+
+Pick up the mug with the right hand. Put the mug on the table with the right hand.
+
+
+
+Correct:
+
+Pick up the mug with the right hand and put the mug on the table with the right hand.
+
+
+
+Multiple actions must stay connected.
+
+
+
+================================
+# 40. PUNCTUATION RULE
+================================
+
+
+Subgoal captions:
+
+One sentence only.
+
+
+Use:
+
+comma + and
+
+
+
+Correct:
+
+Pick up the towel with the right hand, fold the towel with both hands and put the towel on the shelf with both hands
+
+
+
+Incorrect:
+
+Pick up the towel with the right hand.
+
+Fold the towel with both hands.
+
+Put the towel on the shelf.
+
+
+
+================================
+# 41. CAPITALIZATION RULE
+================================
+
+
+Caption starts with capital letter.
+
+
+Correct:
+
+Pick up the bottle with the right hand
+
+
+
+When joining actions:
+
+Second action starts lowercase after "and".
+
+
+Correct:
+
+Pick up the bottle with the right hand and put the bottle on the table with the right hand.
+
+
+
+Incorrect:
+
+Pick up the bottle with the right hand and Put the bottle on the table with the right hand.
+
+
+
+================================
+# 42. SUGGESTION SAFETY RULES
+================================
+
+
+Generated suggestions must:
+
+- Follow EGO verbs
+- Follow object rules
+- Follow hand rules
+- Follow destination rules
+- Follow maximum 3 actions
+- Follow one sentence format
+- Avoid forbidden verbs
+- Avoid invented objects
+- Avoid invented actions
+
+
+
+================================
+# 43. FINAL EXAMPLES
+================================
+
+
+Input:
+
+pick up the
+
+
+Issues:
+
+Missing object
+
+Missing hand
+
+
+Suggestions:
+
+Pick up the [object] with the right hand
+
+Pick up the [object] with both hands
+
+Pick up the [object] with the left hand
+
+
+
+--------------------------------
+
+
+Input:
+
+pick up the mug
+
+
+Issue:
+
+Missing hand
+
+
+Suggestions:
+
+Pick up the mug with the right hand
+
+Pick up the mug with both hands
+
+Pick up the mug with the left hand
+
+
+
+--------------------------------
+
+
+Input:
+
+pick up the mug with the right hand and put
+
+
+Issues:
+
+Missing destination
+
+Incomplete second action
+
+
+Suggestion:
+
+Pick up the mug with the right hand and put the mug on the [destination] with the right hand
+
+
+
+--------------------------------
+
+
+Input:
+
+pick up and throw and put
+
+
+Issues:
+
+Missing object
+
+Missing destination
+
+
+Suggestion:
+
+Pick up the [object] with the right hand, throw the [object] into the [destination] with the right hand and put the [object] on the [destination] with the right hand
+
+
+
+================================
+# END OF CORE EGO CHECKER RULES
+================================
+
+================================
+# 44. CURSOR IMPLEMENTATION INSTRUCTIONS
+================================
+
+
+## PROJECT PURPOSE
+
+This file controls the behavior of:
+
+EGO Caption Checker Suggested Caption Assistant
+
+
+The assistant is responsible for:
+
+- Predicting missing caption information
+- Generating EGO compliant suggestions
+- Completing incomplete captions
+- Following EGO caption rules
+
+
+
+================================
+# 45. IMPORTANT DEVELOPMENT RULES
+================================
+
+
+DO NOT:
+
+- Redesign UI
+- Change layout
+- Remove existing components
+- Change Caption Builder
+- Change Clip Export
+- Change AI Generator
+- Replace validation engine
+- Remove working features
+
+
+ONLY improve:
+
+- Caption Checker suggestion logic
+- EGO rule matching
+- Caption completion
+- Suggestion generation
+
+
+================================
+# 46. FILE SAFETY RULE
+================================
+
+
+Before editing:
+
+Inspect existing files:
+
+
+- suggestCaption.ts
+
+- SuggestedCaptionCard.tsx
+
+- CheckerResults.tsx
+
+- Existing validator logic
+
+- Existing rule-library files
+
+
+
+Reuse existing logic whenever possible.
+
+
+Do not create duplicate validators.
+
+
+
+================================
+# 47. SUGGESTION ENGINE PRIORITY
+================================
+
+
+When generating suggestions:
+
+
+Priority order:
+
+
+1. Detect existing verbs
+
+2. Detect object
+
+3. Detect additional actions
+
+4. Detect destination
+
+5. Detect hand information
+
+6. Apply EGO formatting
+
+
+
+Never skip detected actions.
+
+
+
+================================
+# 48. MULTI ACTION PROCESSING
+================================
+
+
+When input contains multiple actions:
+
+
+Example:
+
+pick up and throw and put
+
+
+Process:
+
+
+Action 1:
+Pick up
+
+
+Action 2:
+Throw
+
+
+Action 3:
+Put
+
+
+
+Generate complete sequence.
+
+
+
+Do NOT output only:
+
+
+Pick up the [object] with the right hand
+
+
+
+================================
+# 49. SUGGESTION ORDER
+================================
+
+
+Always maintain:
+
+
+Suggestion 1:
+
+Right hand
+
+
+Suggestion 2:
+
+Both hands
+
+
+Suggestion 3:
+
+Left hand
+
+
+
+Suggestion 4:
+
+Only valid "it" version.
+
+
+
+Never replace Suggestions 1-3.
+
+
+
+================================
+# 50. IT GENERATION LOGIC
+================================
+
+
+Generate Suggestion 4 only if:
+
+
+- Same object continues
+- Object already exists
+- Pronoun reference is clear
+
+
+
+Example:
+
+
+Allowed:
+
+Pick up the mug with the right hand and put it on the table with the right hand
+
+
+
+Not allowed:
+
+
+Pick up the mug with the right hand and put it on the plate with the right hand
+
+
+
+Different object:
+
+Repeat object name.
+
+
+
+================================
+# 51. FALLBACK LOGIC
+================================
+
+
+If information is missing:
+
+
+Missing object:
+
+Use:
+
+[object]
+
+
+Missing destination:
+
+Use:
+
+[destination]
+
+
+Missing hand:
+
+Generate hand variants.
+
+
+
+Never invent information.
+
+
+
+================================
+# 52. TEST CASES BEFORE FINISHING
+================================
+
+
+Test these inputs:
+
+
+
+TEST 1:
+
+Input:
+
+pick up the
+
+
+Expected:
+
+Missing object
+
+Generate:
+
+Pick up the [object] with the right hand
+
+
+
+--------------------------------
+
+
+TEST 2:
+
+Input:
+
+pick up mug
+
+
+Expected:
+
+Missing hand
+
+
+Generate:
+
+Pick up the mug with right/both/left hand variants
+
+
+
+--------------------------------
+
+
+TEST 3:
+
+Input:
+
+pick up mug and put
+
+
+Expected:
+
+Missing destination
+
+
+Generate:
+
+Pick up the mug with the right hand and put the mug on the [destination] with the right hand
+
+
+
+--------------------------------
+
+
+TEST 4:
+
+Input:
+
+pick up and throw and put
+
+
+Expected:
+
+Generate 3 actions.
+
+
+Example:
+
+Pick up the [object] with the right hand, throw the [object] into the [destination] with the right hand and put the [object] on the [destination] with the right hand
+
+
+
+--------------------------------
+
+
+TEST 5:
+
+Input:
+
+pick up mug and put it
+
+
+Expected:
+
+Allow "it" because same object continues.
+
+
+
+--------------------------------
+
+
+TEST 6:
+
+Input:
+
+pick up mug and put plate
+
+
+Expected:
+
+Do NOT use "it".
+
+Mention both objects.
+
+
+
+--------------------------------
+
+
+TEST 7:
+
+Input:
+
+adjust the shirt
+
+
+Expected:
+
+Do not use Adjust.
+
+Convert to physical action when possible.
+
+
+
+================================
+# 53. BUILD REQUIREMENT
+================================
+
+
+After implementation:
+
+
+Run:
+
+
+npm run build
+
+
+
+Fix all errors before finishing.
+
+
+
+================================
+# 54. FINAL REMINDER
+================================
+
+
+This project is an assistant feature.
+
+The assistant does NOT replace the EGO validator.
+
+
+The validator decides:
+
+Valid / Invalid
+
+
+The assistant only helps by:
+
+- Predicting missing information
+- Suggesting corrections
+- Generating EGO compliant captions
+
+
+Keep all existing working functionality.
+
+# ALLOWED ACTION VERBS
+
+Use only visible physical action verbs.
+
+## Pick / Hold
+
+Pick up
+Hold
+Grip
+
+## Put / Move
+
+Put
+Place
+Set
+Return
+Move
+Pass
+Push
+Pull
+Slide
+Lift
+Lower
+Carry
+
+## Open / Close
+
+Open
+Close
+Unlock
+Lock
+
+## Rotation
+
+Rotate
+Turn
+Twist
+Flip
+
+## Remove / Attach
+
+Remove
+Take off
+Peel
+Unwrap
+Detach
+Separate
+Insert
+Plug
+Connect
+Attach
+
+## Folding / Cloth
+
+Fold
+Unfold
+Straighten
+Smooth
+Flatten
+Spread
+Stretch
+Roll
+
+## Cleaning
+
+Wipe
+Clean
+Brush
+Scrub
+Dust
+Polish
+Dry
+Wash
+Rinse
+Squeeze
+
+## Pour / Transfer
+
+Pour
+Empty
+Dump
+Throw
+
+## Kitchen
+
+Cut
+Slice
+Chop
+Dice
+Crack
+Stir
+Mix
+Spread
+Scoop
+Sprinkle
+Season
+
+## Fasteners
+
+Zip
+Unzip
+Button
+Unbutton
+Fasten
+Unfasten
+Tie
+Untie
+Buckle
+Unbuckle
+Snap
+Unsnap
+
+## Writing / Electronics
+
+Write
+Draw
+Erase
+Mark
+Press
+Tap
+Swipe
+Type
+Plug
+Unplug
+Charge
+
+## Laundry
+
+Iron
+Hang
+Roll
+
+## Containers
+
+Stack
+Nest
+
+=================================
+# FORBIDDEN / AVOID VERBS
+=================================
+
+Do not use generic, intention-based, or non-visible action verbs.
+
+Adjust
+Arrange
+Prepare
+Organize
+Start
+Begin
+Continue
+Finish
+Complete
+Handle
+Manipulate
+Check
+Inspect
+Examine
+Review
+Verify
+Confirm
+Monitor
+Analyze
+Assess
+Search
+Select
+Choose
+Reach for
+Retrieve
+
+=================================
+# EGO SUBGOAL STRUCTURE RULES
+=================================
+
+Use these rules when generating or correcting EGO captions.
+
+## Basic Structure
+
+- Start with a strong physical action verb.
+- Use imperative form.
+- Use only visible actions.
+- Maximum 3 meaningful actions per subgoal.
+- Keep actions in natural order.
+- Keep the same object when possible.
+- Every action must have a clear beginning and end.
+
+## Three Action Rule
+
+Maximum:
+
+Action 1 + Action 2 + Action 3
+
+Good:
+
+Pick up → Fold → Put
+
+Open → Pick up → Close
+
+Pick up → Pass → Put
+
+
+Bad:
+
+Pick up → Walk → Open → Put
+
+Split into multiple subgoals.
+
+## Continuous Actions
+
+Actions must happen naturally without unrelated actions.
+
+Good:
+
+Pick up the towel, fold the towel and put the towel into the basket.
+
+Bad:
+
+Pick up the towel, answer the phone and put it away.
+
+## One Main Object
+
+Prefer one primary object per subgoal.
+
+Good:
+
+Pick up the shirt, straighten the shirt and put it into the washing machine.
+
+Avoid switching unrelated objects.
+
+Bad:
+
+Pick up the shirt, open the drawer and pick up the spoon.
+
+## Visible Action Only
+
+Never invent actions.
+
+Only caption what is visible in the video.
+
+Do not describe intention, purpose, or results.
+
+Bad:
+
+Prepare the sandwich.
+
+Wash the clothes.
+
+Good:
+
+Put the clothes into the washing machine.
+
+## Put Rule
+
+"Put" always requires a destination.
+
+Good:
+
+Put the shirt on the table.
+
+Put the shirt into the drawer.
+
+Bad:
+
+Put the shirt.
+
+## Connector Rules
+
+Use:
+
+1 action:
+Pick up the shirt with the right hand.
+
+2 actions:
+Pick up the shirt with the right hand and fold the shirt with both hands.
+
+3 actions:
+Pick up the shirt with the right hand, straighten the shirt with both hands and put the shirt into the washing machine with both hands.
+
+Never use "then".
+
+Never use separate sentences inside one subgoal.
+
+Use one continuous sentence only.
