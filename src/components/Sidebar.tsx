@@ -48,7 +48,7 @@ export default function Sidebar() {
       <div className="border-b border-[color:var(--glass-border)] px-4 py-4">
         <Link href="/clip-export" className="group flex items-center gap-3">
           <img
-            src="/porman-logo.svg"
+            src="/porman-ai-logo.png"
             alt="PORMAN AI"
             className="h-8 transition-opacity group-hover:opacity-90"
           />
