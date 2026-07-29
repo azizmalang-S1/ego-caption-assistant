@@ -11,6 +11,7 @@ import SmartAssistant from "./SmartAssistant";
 import UseCaptionTracker from "./UseCaptionTracker";
 
 import { generateCaption } from "@/utils/generateCaption";
+import { formatCaption, checkCaptionQuality } from "@/utils/formatCaption";
 import { validateActions } from "@/utils/validateActions";
 import { calculateScore } from "@/utils/calculateScore";
 import { saveData, loadData } from "@/utils/storage";
@@ -35,6 +36,7 @@ export default function BuilderWorkspace() {
       id: 1,
       verb: "Pick Up",
       object: "",
+      color: "",
       hand: "Right",
       reference: "object",
       location: "",
@@ -135,7 +137,24 @@ export default function BuilderWorkspace() {
 
 
   const caption =
-    generateCaption(actions);
+    formatCaption(generateCaption(actions));
+
+
+  const quality =
+    actions[0]
+    ? checkCaptionQuality(
+        caption,
+        actions[0].verb,
+        actions[0].color ? `${actions[0].color} ${actions[0].object}` : actions[0].object,
+        actions[0].hand,
+        actions[0].color
+      )
+    : { total: 0, passed: 0, checks: [] };
+
+  const qualityPercent =
+    quality.total > 0
+    ? Math.round((quality.passed / quality.total) * 100)
+    : 0;
 
 
   const assistantData =
@@ -360,6 +379,7 @@ export default function BuilderWorkspace() {
     field:
       | "verb"
       | "object"
+      | "color"
       | "hand"
       | "reference"
       | "location",
@@ -409,6 +429,8 @@ export default function BuilderWorkspace() {
           verb:"Fold",
 
           object:"",
+
+          color:"",
 
           hand:"Both",
 
@@ -479,6 +501,8 @@ export default function BuilderWorkspace() {
 
                 object={action.object}
 
+                color={action.color}
+
                 hand={action.hand}
 
                 reference={action.reference}
@@ -537,9 +561,37 @@ export default function BuilderWorkspace() {
 
           </h2>
 
+          {/* Selection Summary */}
+          {actions[0] && (actions[0].verb || actions[0].object) && (
+            <div className="mt-4 rounded-xl bg-zinc-950 p-4 space-y-2 text-sm">
+              {actions[0].verb && (
+                <div className="flex justify-between text-zinc-400">
+                  <span>Verb:</span>
+                  <span className="text-emerald-400 font-medium">{actions[0].verb}</span>
+                </div>
+              )}
+              {actions[0].object && (
+                <div className="flex justify-between text-zinc-400">
+                  <span>Object:</span>
+                  <span className="text-white font-medium">{actions[0].color ? `${actions[0].color} ${actions[0].object}` : actions[0].object}</span>
+                </div>
+              )}
+              {actions[0].color && (
+                <div className="flex justify-between text-zinc-400">
+                  <span>Color:</span>
+                  <span className="text-white font-medium capitalize">{actions[0].color}</span>
+                </div>
+              )}
+              {actions[0].hand && (
+                <div className="flex justify-between text-zinc-400">
+                  <span>Hand:</span>
+                  <span className="text-white font-medium">{actions[0].hand}</span>
+                </div>
+              )}
+            </div>
+          )}
 
-
-          <div className="mt-6 min-h-32 rounded-2xl bg-zinc-950 p-5 text-zinc-300">
+          <div className="mt-4 min-h-32 rounded-2xl bg-zinc-950 p-5 text-zinc-300">
 
             {caption || "Your caption will appear here..."}
 
@@ -611,7 +663,7 @@ export default function BuilderWorkspace() {
 
             <p className="text-sm text-zinc-400">
 
-              📊 Caption Quality
+              📊 EGO Caption Quality
 
             </p>
 
@@ -626,9 +678,21 @@ export default function BuilderWorkspace() {
           </div>
 
 
+          {/* Quality Checks */}
+          {quality.checks.length > 0 && (
+            <div className="mt-5 space-y-2">
+              <p className="text-xs text-zinc-500">Quality: {qualityPercent}% ({quality.passed}/{quality.total})</p>
+              {quality.checks.map((check, i) => (
+                <div key={i} className="flex items-center gap-2 rounded-lg bg-zinc-950 px-3 py-2 text-xs">
+                  <span>{check.passed ? "✅" : "❌"}</span>
+                  <span className={check.passed ? "text-emerald-400" : "text-red-400"}>{check.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
 
 
-
+          {/* EGO Rule Validation */}
           <div className="mt-5 space-y-3">
 
 
@@ -636,7 +700,7 @@ export default function BuilderWorkspace() {
 
               <div className="rounded-xl bg-zinc-950 p-4 text-emerald-400">
 
-                🟢 All rules passed
+                🟢 All EGO rules passed
 
               </div>
 

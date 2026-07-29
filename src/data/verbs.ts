@@ -1,3 +1,22 @@
+// Display category grouping for the Smart Library UI
+export const VERB_DISPLAY_CATEGORIES: Record<string, string> = {
+  "Grasp/Release": "Hand Actions",
+  "Transfer": "Hand Actions",
+  "Manipulate": "Hand Actions",
+  "Kitchen": "Kitchen Actions",
+  "Object": "Object Interaction",
+  "Movement": "Movement",
+  "Cleaning": "Cleaning Actions",
+  "Clothing": "Clothing Actions",
+  "Tool": "Tool Actions",
+  "Office": "Office Actions",
+};
+
+/** Get the display-friendly category label from a verb's internal category */
+export function getDisplayCategory(category: string): string {
+  return VERB_DISPLAY_CATEGORIES[category] || category;
+}
+
 export interface VerbRule {
   name: string;
   needsHand: boolean;

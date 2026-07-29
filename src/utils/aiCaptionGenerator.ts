@@ -1,5 +1,6 @@
 import type { AICaptionInput, AICaptionResult } from "@/types/ai";
 import { generateCaption } from "@/utils/generateCaption";
+import { formatCaption } from "@/utils/formatCaption";
 import { checkCaption } from "@/utils/checkCaption";
 
 /**
@@ -87,7 +88,10 @@ export function generateFromAI(input: AICaptionInput): AICaptionResult {
   ];
 
   // Generate the caption using the existing engine
-  const caption = generateCaption(actions);
+  const rawCaption = generateCaption(actions);
+
+  // Format per EGO rules (first letter uppercase, rest lowercase, no period, etc.)
+  const caption = formatCaption(rawCaption);
 
   // Validate against existing EGO rules
   const validation = checkCaption(caption);

@@ -2,6 +2,7 @@ interface Action {
   id: number;
   verb: string;
   object: string;
+  color?: string;
   hand: string;
   reference: string;
   location: string;
@@ -99,8 +100,9 @@ export function generateCaption(actions: Action[]): string {
       // Use pronoun for subsequent actions on same object
       target = action.reference;
     } else if (action.object) {
-      // EGO spec: "the" + object name
-      target = `the ${action.object}`;
+      // EGO spec: "the" + color(optional) + object name
+      // e.g. "the black watch" or "the watch"
+      target = action.color ? `the ${action.color} ${action.object}` : `the ${action.object}`;
     } else {
       target = "the object";
     }
