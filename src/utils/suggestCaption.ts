@@ -88,7 +88,8 @@ const MAX_ACTIONS = Math.min(
   maxActions || 3,
   captionStructureRules.allowMultipleActions ? 3 : 1
 );
-const HAND_VARIANTS = ["right", "both", "left"] as const;
+/** Optional hand variants when no hand was detected (suggestion speed — not validation). */
+const SUGGESTION_HAND_VARIANTS = ["right", "both", "left"] as const;
 
 /** Pronouns allowed for same-object continuity (egoCanon.pronounRules). */
 const ALLOWED_PRONOUNS = new Set(
@@ -373,6 +374,14 @@ function detectHand(segment: string): string {
   if (/\bwith both hands\b/.test(lower)) return "both";
   if (/\bleft hand\b/.test(lower)) return "left";
   if (/\bright hand\b/.test(lower)) return "right";
+
+  // Annotator shorthand: "pick up left" / "put right" (bare hand token)
+  const bare = lower.match(
+    /\b(?:with\s+(?:the\s+)?)?(left|right|both)(?:\s+hands?)?\s*$/
+  );
+  if (bare) {
+    return bare[1] === "both" ? "both" : bare[1];
+  }
   return "";
 }
 
@@ -516,14 +525,44 @@ function parseSegment(segment: string, actionIndex: number): ParsedAction | null
     .slice(matched.verbLength)
     .replace(/^[.\s]+/, "")
     .trim();
-  const hand = detectHand(segment);
+  let hand = detectHand(segment);
   const locationRaw = detectLocation(afterVerb);
-  const objectInfo = detectObject(afterVerb);
+  let objectInfo = detectObject(afterVerb);
+
+  // Shorthand "Pick up left" / "Put right": bare hand token is not an object
+  if (!hand) {
+    const residual = stripKnownPhrases(afterVerb)
+      .replace(/\b(it|them|this|that)\b/g, " ")
+      .replace(/^the\s+/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (/^(left|right|both)$/i.test(residual)) {
+      hand = residual.toLowerCase() === "both" ? "both" : residual.toLowerCase();
+      objectInfo = {
+        object: "",
+        partial: "",
+        candidates: [],
+        usedPronoun: false,
+      };
+    }
+  } else if (
+    objectInfo.object &&
+    /^(left|right|both)$/i.test(normalize(objectInfo.object))
+  ) {
+    // Avoid treating hand token as object name
+    objectInfo = {
+      object: "",
+      partial: "",
+      candidates: objectInfo.candidates,
+      usedPronoun: false,
+    };
+  }
 
   const missingObject =
     matched.verb.name !== "Idle" &&
     !objectInfo.object &&
-    !hasPlaceholder(afterVerb, "object");
+    !hasPlaceholder(afterVerb, "object") &&
+    !objectInfo.usedPronoun;
 
   const hasDestination =
     !!locationRaw || hasPlaceholder(afterVerb, "destination");
@@ -654,31 +693,13 @@ function resolveObjectOnlyInput(text: string): {
 
 function buildPickUpSuggestions(objectName: string): string[] {
   const noun = objectName || "[object]";
-  const variants =
-    handRules.allowBothHands === false
-      ? (["right", "left"] as const)
-      : HAND_VARIANTS;
-
-  // Prefer egoCanon.actionTemplates.oneAction Pick up patterns
-  const pickTemplates = actionTemplates.oneAction.filter((t) =>
-    normalize(t).startsWith("pick up")
-  );
-  if (pickTemplates.length > 0) {
-    const fromTemplates = pickTemplates
-      .map((t) => t.replace(/\[object\]/gi, noun))
-      .filter((t) => {
-        if (handRules.allowBothHands === false) {
-          return !normalize(t).includes("both");
-        }
-        return true;
-      });
-    if (fromTemplates.length > 0) return fromTemplates;
-  }
-
-  return variants.map((hand) => {
+  // Neutral first; optional hand variants (do not invent as primary)
+  const neutral = `Pick up the ${noun}`;
+  const variants = SUGGESTION_HAND_VARIANTS.map((hand) => {
     const handPhrase = formatHandPhrase(hand);
     return `Pick up the ${noun} ${handPhrase}`;
   });
+  return [neutral, ...variants];
 }
 
 function leadingForbiddenWord(text: string): string | null {
@@ -835,14 +856,21 @@ function formatHandPhrase(hand: string): string {
   );
 }
 
-function formatDestinationPhrase(verb: VerbRule, location: string): string {
-  const v = normalize(verb.name);
+function formatDestinationPhrase(
+  verb: VerbRule,
+  location: string,
+  allowMissingPlaceholder = false
+): string {
+  // Missing destination: clear template marker for annotators (not a real place)
   if (!location) {
+    if (!allowMissingPlaceholder) return "";
     const rawPrep = verb.preposition || defaultPreposition(verb.name) || "on";
     const prep =
       (rawPrep.includes("/") ? rawPrep.split("/")[0] : rawPrep) || "on";
     return `${prep} the [destination]`;
   }
+
+  const v = normalize(verb.name);
   // Placement verbs: on vs into from egoCanon
   if (
     placementVerbs.includes(v) ||
@@ -948,7 +976,6 @@ function buildActionPhrase(
     objectMode,
     totalActions
   );
-  const hand = action.hand || handFill;
   const parts: string[] = [verb, objectPhrase];
 
   const needsDest =
@@ -956,9 +983,17 @@ function buildActionPhrase(
     (destinationRules.requireDestinationForPlacement &&
       PLACEMENT_VERBS.has(normalize(action.verb.name)));
   if (needsDest) {
-    parts.push(formatDestinationPhrase(action.verb, action.location));
+    const dest = formatDestinationPhrase(
+      action.verb,
+      action.location,
+      true
+    );
+    if (dest) parts.push(dest);
   }
-  if (action.verb.needsHand) {
+
+  // Preserve detected hand; optional handFill is a speed template when completing
+  const hand = action.hand || handFill;
+  if (hand) {
     parts.push(formatHandPhrase(hand));
   }
   return parts.join(" ");
@@ -980,7 +1015,8 @@ function joinActionPhrases(phrases: string[]): string {
 }
 
 /**
- * Prefer Action Library / Phase 3B templates when the verb sequence matches.
+ * Prefer Action Library templates when the verb sequence matches.
+ * Incomplete slots fall through to compositional speed templates.
  */
 function tryTemplateSuggestion(
   actions: ParsedAction[],
@@ -989,6 +1025,9 @@ function tryTemplateSuggestion(
   objectMode: "full" | "pronoun"
 ): string | null {
   if (actions.length === 0 || actions.length > MAX_ACTIONS) return null;
+
+  // Incomplete destinations → compositional path (on the [destination])
+  if (actions.some((a) => a.missingDestination)) return null;
 
   const resolvedVerbs = actions.map((a) => normalize(a.verb.name));
   const builderActions: BuilderAction[] = actions.map((a, i) => {
@@ -1006,7 +1045,7 @@ function tryTemplateSuggestion(
       id: i + 1,
       verb: a.verb.name,
       object: objectName,
-      hand: a.hand || handFill,
+      hand: a.hand || handFill || "",
       reference: usePronoun ? "it" : "",
       location: a.location || "",
     };
@@ -1019,8 +1058,6 @@ function tryTemplateSuggestion(
     ) {
       continue;
     }
-    // Skip template when a required location slot is empty — compositional
-    // path will emit [destination] placeholders instead.
     let missingLoc = false;
     for (let i = 0; i < resolvedVerbs.length; i++) {
       if (
@@ -1038,13 +1075,34 @@ function tryTemplateSuggestion(
       builderActions,
       resolvedVerbs
     );
-    if (filled) return filled;
+    if (!filled) continue;
+
+    // Skip templates that hardcode a hand the user didn't provide and we aren't filling
+    if (!handFill) {
+      const lower = normalize(filled);
+      let inventedHand = false;
+      for (const phrase of handPhrases) {
+        if (!lower.includes(normalize(phrase))) continue;
+        const provided = builderActions.some(
+          (a) =>
+            a.hand &&
+            normalize(formatHandPhrase(a.hand)) === normalize(phrase)
+        );
+        if (!provided) {
+          inventedHand = true;
+          break;
+        }
+      }
+      if (inventedHand) continue;
+    }
+
+    return filled;
   }
 
-  // Single-action: prefer egoCanon.actionTemplates.oneAction hand variants
   if (actions.length === 1 && resolvedVerbs[0] === "pick up") {
     const obj = builderActions[0].object || "[object]";
     const hand = builderActions[0].hand || handFill;
+    if (!hand) return `Pick up the ${obj}`;
     const phrase = formatHandPhrase(hand);
     const match = actionTemplates.oneAction.find((t) => {
       const lower = normalize(t);
@@ -1055,9 +1113,7 @@ function tryTemplateSuggestion(
           (hand === "both" && lower.includes("both")))
       );
     });
-    if (match) {
-      return match.replace(/\[object\]/gi, obj);
-    }
+    if (match) return match.replace(/\[object\]/gi, obj);
     return `Pick up the ${obj} ${phrase}`.replace(/\s+/g, " ").trim();
   }
 
@@ -1086,7 +1142,8 @@ function buildCaption(
       index,
       previousObject,
       sharedObject,
-      handFill,
+      // Per-action fill only when that action lacks a hand
+      action.hand ? "" : handFill,
       objectMode,
       totalActions
     );
@@ -1097,6 +1154,66 @@ function buildCaption(
     return phrase;
   });
   return joinActionPhrases(phrases);
+}
+
+/** Early / late verb tiers for Action Library chronological order. */
+const ORDER_EARLY = new Set([
+  "pick up",
+  "remove",
+  "open",
+  "take off",
+  "hold",
+  "grip",
+]);
+const ORDER_LATE = new Set([
+  "put",
+  "place",
+  "set",
+  "set down",
+  "close",
+  "insert",
+  "hang",
+  "stack",
+  "pour",
+]);
+
+function verbOrderRank(verbName: string): number {
+  const v = normalize(verbName);
+  if (ORDER_EARLY.has(v)) return 0;
+  if (ORDER_LATE.has(v)) return 2;
+  return 1;
+}
+
+/** True when a later grasp/open appears after an earlier put/close (impossible order). */
+function isUnnaturalActionOrder(actions: ParsedAction[]): boolean {
+  if (actions.length < 2) return false;
+  for (let i = 0; i < actions.length; i++) {
+    for (let j = i + 1; j < actions.length; j++) {
+      const a = normalize(actions[i].verb.name);
+      const b = normalize(actions[j].verb.name);
+      if (
+        (a === "put" || a === "place" || a === "set" || a === "set down") &&
+        (b === "pick up" || b === "remove")
+      ) {
+        return true;
+      }
+      if (a === "close" && b === "open") return true;
+      if (a === "insert" && b === "pick up") return true;
+    }
+  }
+  return false;
+}
+
+/** Stable reorder: early verbs before late verbs (Action Library natural order). */
+function reorderToNaturalOrder(actions: ParsedAction[]): ParsedAction[] {
+  return actions
+    .map((a, index) => ({ a, index }))
+    .sort((x, y) => {
+      const rd =
+        verbOrderRank(x.a.verb.name) - verbOrderRank(y.a.verb.name);
+      return rd !== 0 ? rd : x.index - y.index;
+    })
+    .map(({ a }, i) => ({ ...a, actionIndex: i }));
 }
 
 function issue(
@@ -1176,7 +1293,7 @@ function collectSubgoalIssues(
         "missing-destination",
         "Missing destination",
         "EGO Destination Required",
-        "Put/Place-style verbs need a destination (on/in/into the …).",
+        "Put/Place-style verbs need a destination. Replace [destination] with a real surface/container (on/into the …) — do not invent one.",
         example,
         PRIORITY.missingDestination
       )
@@ -1189,9 +1306,22 @@ function collectSubgoalIssues(
         "missing-hand",
         "Missing hand",
         "EGO Hand Required",
-        'Add "with the right hand", "with the left hand", or "with both hands".',
+        'Hand information is missing. Suggestion may omit hands or offer a likely template — confirm the visible hand before accepting.',
         example,
         PRIORITY.missingHand
+      )
+    );
+  }
+
+  if (isUnnaturalActionOrder(actionsAfterResolve)) {
+    issues.push(
+      issue(
+        "unnatural-order",
+        "Unnatural action order",
+        "EGO Action Library Order",
+        "Actions are out of natural order (e.g. Put before Pick up). Reorder to a possible sequence — do not keep an impossible order.",
+        example,
+        PRIORITY.formatting
       )
     );
   }
@@ -1377,7 +1507,9 @@ function sanitizeSubgoalCaption(text: string): string {
 }
 
 /**
- * Build EGO subgoal suggestion(s) — keeps all action verbs, resolves pronouns.
+ * Build EGO subgoal suggestion(s) for annotator speed.
+ * Validation stays strict elsewhere — suggestions may use placeholders and
+ * likely hand templates when information is incomplete. Never hide suggestions.
  */
 export function suggestCaption(
   caption: string,
@@ -1405,65 +1537,90 @@ export function suggestCaption(
     resolved.find((a) => a.object && a.object !== "[object]")?.object || "";
   const sharedObject = knownObject || "[object]";
 
-  const userHands = resolved
-    .map((a) => a.hand)
-    .filter(Boolean) as string[];
-  const uniqueUserHands = Array.from(new Set(userHands));
-
-  const handVariants = (
-    handRules.allowBothHands === false
-      ? (["right", "left"] as const)
-      : HAND_VARIANTS
-  ) as readonly string[];
-
-  // Suggestions 1–3: hand variants
-  // Incomplete shared [object] chains use "it" on later actions (EGO multi-action example).
-  // Concrete same-object captions keep full names here; "it" is Suggestion 4.
   const sameObject = actionsShareSameObject(resolved, sharedObject);
   const sharedIsPlaceholder = normalize(sharedObject) === "[object]";
-  const handObjectMode: "full" | "pronoun" =
-    sameObject && sharedIsPlaceholder ? "pronoun" : "full";
+  // Primary suggestions keep full object names / [object] placeholders (annotator speed)
+  const handObjectMode: "full" | "pronoun" = "full";
 
-  let suggestions = handVariants.map((hand) =>
-    sanitizeSubgoalCaption(
-      buildCaption(resolved, sharedObject, hand, handObjectMode)
-    )
+  const missingDestination = resolved.some((a) => a.missingDestination);
+  const missingObject = resolved.some(
+    (a) => a.missingObject && !a.object
   );
+  const unnatural = isUnnaturalActionOrder(resolved);
 
-  // Suggestion 4: "it" version only for continuing concrete same object
+  let orderFixed = resolved;
+  if (unnatural) {
+    orderFixed = reorderToNaturalOrder(resolved);
+  }
+
+  // Speed completion for missing objects/destinations — do NOT invent hands.
+  // Neutral caption first; optional hand variants offered separately.
+  const needsCompletionTemplate =
+    missingDestination ||
+    missingObject ||
+    sharedIsPlaceholder ||
+    orderFixed.some((a) => !a.object && !a.hand);
+
+  const anyHandDetected = orderFixed.some((a) => !!a.hand);
+  const missingAnyHand = orderFixed.some((a) => a.missingHand);
+
+  // Primary: preserve detected hands; never invent when none exist
+  const handFill = "";
+
+  const suggestions: string[] = [];
+
+  const neutralBuild = sanitizeSubgoalCaption(
+    buildCaption(orderFixed, sharedObject, handFill, handObjectMode)
+  );
+  if (neutralBuild) suggestions.push(neutralBuild);
+
+  // Optional hand variants when no hand was detected (annotator can pick one)
+  if (!anyHandDetected && (needsCompletionTemplate || missingAnyHand)) {
+    for (const hand of SUGGESTION_HAND_VARIANTS) {
+      const variant = sanitizeSubgoalCaption(
+        buildCaption(orderFixed, sharedObject, hand, handObjectMode)
+      );
+      if (
+        variant &&
+        !suggestions.some((s) => normalize(s) === normalize(variant))
+      ) {
+        suggestions.push(variant);
+      }
+    }
+  }
+
+  // Same-object "it" variant when structure is complete enough (preserve hands)
   if (
+    !missingDestination &&
     sameObject &&
     !sharedIsPlaceholder &&
     pronounRules.allowSameObjectIt
   ) {
-    const itHand =
-      uniqueUserHands.length === 1 ? uniqueUserHands[0] : "right";
     const itVersion = sanitizeSubgoalCaption(
-      buildCaption(resolved, sharedObject, itHand, "pronoun")
+      buildCaption(orderFixed, sharedObject, "", "pronoun")
     );
-    const alreadyListed = suggestions.some(
-      (s) => normalize(s) === normalize(itVersion)
-    );
-    if (itVersion && !alreadyListed) {
+    if (
+      itVersion &&
+      !suggestions.some((s) => normalize(s) === normalize(itVersion))
+    ) {
       suggestions.push(itVersion);
     }
   }
 
-  suggestions = Array.from(
+  let uniqueSuggestions = Array.from(
     new Set(suggestions.map((s) => s.trim()).filter(Boolean))
   ).slice(0, 4);
 
-  if (suggestions.length === 0) {
-    suggestions = [
+  // Always keep at least one visible suggestion for annotator productivity
+  if (uniqueSuggestions.length === 0) {
+    uniqueSuggestions = [
       sanitizeSubgoalCaption(
-        buildCaption(resolved, sharedObject, "right", "full")
-      ),
+        buildCaption(orderFixed, sharedObject, "", "full")
+      ) || text,
     ];
   }
 
-  // Prefer the first hand variant as primary (Suggestion 1)
-  const primary =
-    suggestions[0] || "Pick up the [object] with the right hand";
+  const primary = uniqueSuggestions[0];
 
   const objectCandidates = Array.from(
     new Set(beforeResolve.flatMap((a) => a.objectCandidates))
@@ -1482,7 +1639,7 @@ export function suggestCaption(
     primary
   ).filter((i) => !isClipExportOrPeriodIssue(i.error, i.explanation));
 
-  // Skip assistant only when caption already matches and no assistant signals exist.
+  // Skip card only when caption already matches and there is nothing to report
   if (
     issues.length === 0 &&
     objectCandidates.length === 0 &&
@@ -1493,7 +1650,7 @@ export function suggestCaption(
 
   return {
     suggestion: primary,
-    suggestions,
+    suggestions: uniqueSuggestions,
     issues,
     objectCandidates,
   };

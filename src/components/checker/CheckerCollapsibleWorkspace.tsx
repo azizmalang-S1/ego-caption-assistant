@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import type { CheckerResultView } from "./CheckerResults";
 import CheckerResults from "./CheckerResults";
+import { CAPTION_INPUT_ID } from "./SuggestedCaptionCard";
 import { CheckCheck, Zap } from "@/utils/icons";
 
 interface CheckerCollapsibleWorkspaceProps {
@@ -108,6 +109,7 @@ function InputZone({
       </div>
 
       <textarea
+        id={CAPTION_INPUT_ID}
         value={caption}
         onChange={(e) => onCaptionChange(e.target.value)}
         placeholder="Paste caption here..."

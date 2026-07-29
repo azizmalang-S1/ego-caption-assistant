@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ClipboardCopy, Lightbulb, Zap } from "@/utils/icons";
+import { ClipboardCopy, Edit, Lightbulb, Zap } from "@/utils/icons";
 import {
   suggestCaption,
   type ValidatorIssueInput,
@@ -17,9 +17,24 @@ interface SuggestedCaptionCardProps {
 
 const EMPTY_ISSUES: ValidatorIssueInput[] = [];
 
+const CAPTION_INPUT_ID = "ego-checker-caption-input";
+
+function focusCaptionInput(selectAll = false) {
+  const el = document.getElementById(
+    CAPTION_INPUT_ID
+  ) as HTMLTextAreaElement | null;
+  if (!el) return;
+  el.focus();
+  const len = el.value.length;
+  if (selectAll) {
+    el.setSelectionRange(0, len);
+  } else {
+    el.setSelectionRange(len, len);
+  }
+}
+
 /**
- * Suggested Caption card — placement/readability UI only.
- * Internal scroll · sticky Use Suggestion / Copy.
+ * Suggested Caption card — one-click apply for annotator speed.
  */
 export default function SuggestedCaptionCard({
   caption,
@@ -36,8 +51,9 @@ export default function SuggestedCaptionCard({
       return suggestCaption(caption, validatorIssues);
     } catch {
       return {
-        suggestion: "Pick up the [object] with the right hand",
+        suggestion: "Pick up the [object]",
         suggestions: [
+          "Pick up the [object]",
           "Pick up the [object] with the right hand",
           "Pick up the [object] with both hands",
           "Pick up the [object] with the left hand",
@@ -56,6 +72,15 @@ export default function SuggestedCaptionCard({
   const activeSuggestion =
     result?.suggestions[selectedIndex] ?? result?.suggestion ?? "";
 
+  function applySuggestion(text: string, selectForEdit = false) {
+    if (!text) return;
+    onUseSuggestion(text);
+    // Focus after React applies the new value
+    window.requestAnimationFrame(() => {
+      focusCaptionInput(selectForEdit);
+    });
+  }
+
   useEffect(() => {
     if (!result || dismissed) return;
 
@@ -64,7 +89,7 @@ export default function SuggestedCaptionCard({
 
       if (meta && e.key === "Enter") {
         e.preventDefault();
-        onUseSuggestion(activeSuggestion);
+        applySuggestion(activeSuggestion, false);
         return;
       }
 
@@ -82,7 +107,8 @@ export default function SuggestedCaptionCard({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [result, dismissed, onUseSuggestion, activeSuggestion]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handlers close over latest suggestion
+  }, [result, dismissed, activeSuggestion]);
 
   async function handleCopy() {
     if (!activeSuggestion) return;
@@ -127,7 +153,7 @@ export default function SuggestedCaptionCard({
           Suggested Caption
         </p>
         <span className="font-data text-[9px] uppercase tracking-wider text-[color:var(--color-muted)]">
-          EGO Subgoal
+          Click to apply
         </span>
       </div>
 
@@ -179,7 +205,10 @@ export default function SuggestedCaptionCard({
                 <button
                   key={`${index}-${text}`}
                   type="button"
-                  onClick={() => setSelectedIndex(index)}
+                  onClick={() => {
+                    setSelectedIndex(index);
+                    applySuggestion(text, false);
+                  }}
                   className={`w-full rounded-lg border px-2.5 py-1.5 text-left transition ${
                     selected
                       ? "border-[color:var(--color-accent)]/50 bg-[color:var(--color-accent)]/10"
@@ -188,6 +217,7 @@ export default function SuggestedCaptionCard({
                 >
                   <p className="font-data text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-muted)]">
                     Suggestion {index + 1}
+                    {index === 0 ? " · primary" : ""}
                   </p>
                   <p className="mt-0.5 font-data text-sm leading-snug text-white">
                     {text}
@@ -203,11 +233,11 @@ export default function SuggestedCaptionCard({
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => onUseSuggestion(activeSuggestion)}
+            onClick={() => applySuggestion(activeSuggestion, false)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--color-accent)]/40 bg-[color:var(--color-accent)]/15 px-3 py-1.5 text-xs font-medium text-[color:var(--color-accent)] transition hover:bg-[color:var(--color-accent)]/25"
           >
             <Zap className="h-3.5 w-3.5" />
-            Use Suggestion
+            Apply Suggestion
           </button>
           <button
             type="button"
@@ -217,14 +247,24 @@ export default function SuggestedCaptionCard({
             <ClipboardCopy className="h-3.5 w-3.5" />
             {copied ? "Copied" : "Copy"}
           </button>
+          <button
+            type="button"
+            onClick={() => applySuggestion(activeSuggestion, true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--glass-border)] bg-[color:var(--glass-fill)] px-3 py-1.5 text-xs text-[color:var(--color-muted)] transition hover:text-white"
+          >
+            <Edit className="h-3.5 w-3.5" />
+            Edit
+          </button>
         </div>
         <p className="mt-1 font-data text-[9px] text-[color:var(--color-muted)]">
-          Ctrl+Enter · Ctrl+Shift+C · Esc
+          Click suggestion · Ctrl+Enter apply · Ctrl+Shift+C copy · Esc
         </p>
       </div>
     </div>
   );
 }
+
+export { CAPTION_INPUT_ID };
 
 function normalizeEq(a: string, b: string): boolean {
   const n = (s: string) =>

@@ -7,6 +7,7 @@ import { suggestCaption } from "@/utils/suggestCaption";
 import { allowedVerbs, actionTemplates } from "@/rule-library/egoCanon";
 import PageShell from "@/components/PageShell";
 import CheckerCollapsibleWorkspace from "@/components/checker/CheckerCollapsibleWorkspace";
+import { CAPTION_INPUT_ID } from "@/components/checker/SuggestedCaptionCard";
 import type { CheckerResultView } from "@/components/checker/CheckerResults";
 
 function normalize(text: string): string {
@@ -96,7 +97,19 @@ export default function CaptionCheckerPage() {
         onCaptionChange={setCaption}
         onCheck={checkCaption}
         result={result}
-        onApplySuggestion={setCaption}
+        onApplySuggestion={(next) => {
+          setCaption(next);
+          window.requestAnimationFrame(() => {
+            const el = document.getElementById(
+              CAPTION_INPUT_ID
+            ) as HTMLTextAreaElement | null;
+            el?.focus();
+            if (el) {
+              const len = el.value.length;
+              el.setSelectionRange(len, len);
+            }
+          });
+        }}
         wordCount={wordCount}
         charCount={charCount}
       />
