@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createProject } from "@/utils/projectStorage";
 import type { AnnotationType } from "@/types/project";
+import PageHeader from "@/components/PageHeader";
+import PageShell from "@/components/PageShell";
+import { PlusCircle } from "@/utils/icons";
 
 const ANNOTATION_TYPES: AnnotationType[] = [
   "Image Annotation",
@@ -41,17 +44,14 @@ export default function CreateProjectPage() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 p-8">
-      <div className="mx-auto max-w-4xl">
-        <h1 className="text-3xl font-bold text-white">
-          ➕ Create New Project
-        </h1>
+    <PageShell maxWidth="4xl">
+      <PageHeader
+        icon={PlusCircle}
+        title="Create New Project"
+        description="Create an AI training data annotation project."
+      />
 
-        <p className="mt-2 text-zinc-400">
-          Create an AI training data annotation project.
-        </p>
-
-        <div className="mt-8 space-y-6">
+        <div className="mt-2 space-y-6">
           <div className="rounded-3xl border border-zinc-800 bg-zinc-900/80 p-6">
             <label className="text-sm text-zinc-300">Project Name</label>
 
@@ -113,7 +113,6 @@ export default function CreateProjectPage() {
             Create Project
           </button>
         </div>
-      </div>
-    </main>
+    </PageShell>
   );
 }

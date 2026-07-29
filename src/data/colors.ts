@@ -1,14 +1,30 @@
 /**
- * EGO Color System — 45 supported colors
+ * EGO Color System — 56 supported colors
  * Colors are optional in captions. When included, they appear before the object name.
  * Example: "Pick up the black watch with the right hand"
  */
 
+export type ColorCategory = "basic" | "extended" | "material" | "neutral";
+
 export interface ColorEntry {
   name: string;
   hex: string;
-  category: "basic" | "extended";
+  category: ColorCategory;
 }
+
+export const COLOR_CATEGORY_LABELS: Record<ColorCategory, string> = {
+  basic: "Basic",
+  extended: "Extended",
+  material: "Material",
+  neutral: "Neutral",
+};
+
+export const COLOR_CATEGORY_ORDER: ColorCategory[] = [
+  "basic",
+  "extended",
+  "material",
+  "neutral",
+];
 
 export const colors: ColorEntry[] = [
   // ====== BASIC (11) ======
@@ -24,7 +40,7 @@ export const colors: ColorEntry[] = [
   { name: "pink", hex: "#FFC0CB", category: "basic" },
   { name: "brown", hex: "#A52A2A", category: "basic" },
 
-  // ====== EXTENDED (34) ======
+  // ====== EXTENDED (22) ======
   { name: "dark red", hex: "#8B0000", category: "extended" },
   { name: "maroon", hex: "#800000", category: "extended" },
   { name: "burgundy", hex: "#800020", category: "extended" },
@@ -34,10 +50,6 @@ export const colors: ColorEntry[] = [
   { name: "light pink", hex: "#FFB6C1", category: "extended" },
   { name: "magenta", hex: "#FF00FF", category: "extended" },
   { name: "light red", hex: "#FF6666", category: "extended" },
-  { name: "gold", hex: "#FFD700", category: "extended" },
-  { name: "beige", hex: "#F5F5DC", category: "extended" },
-  { name: "cream", hex: "#FFFDD0", category: "extended" },
-  { name: "tan", hex: "#D2B48C", category: "extended" },
   { name: "dark green", hex: "#006400", category: "extended" },
   { name: "lime green", hex: "#32CD32", category: "extended" },
   { name: "olive", hex: "#808000", category: "extended" },
@@ -51,14 +63,33 @@ export const colors: ColorEntry[] = [
   { name: "turquoise", hex: "#40E0D0", category: "extended" },
   { name: "indigo", hex: "#4B0082", category: "extended" },
   { name: "violet", hex: "#EE82EE", category: "extended" },
-  { name: "lavender", hex: "#E6E6FA", category: "extended" },
-  { name: "plum", hex: "#DDA0DD", category: "extended" },
-  { name: "silver", hex: "#C0C0C0", category: "extended" },
-  { name: "charcoal", hex: "#36454F", category: "extended" },
-  { name: "ivory", hex: "#FFFFF0", category: "extended" },
-  { name: "mint", hex: "#98FF98", category: "extended" },
-  { name: "khaki", hex: "#C3B091", category: "extended" },
-  { name: "wine", hex: "#722F37", category: "extended" },
+
+  // ====== MATERIAL (12) ======
+  { name: "gold", hex: "#FFD700", category: "material" },
+  { name: "silver", hex: "#C0C0C0", category: "material" },
+  { name: "bronze", hex: "#CD7F32", category: "material" },
+  { name: "copper", hex: "#B87333", category: "material" },
+  { name: "chrome", hex: "#E8E8E8", category: "material" },
+  { name: "brass", hex: "#B5A642", category: "material" },
+  { name: "metallic gray", hex: "#A8A9AD", category: "material" },
+  { name: "rosewood", hex: "#65000B", category: "material" },
+  { name: "oak", hex: "#806517", category: "material" },
+  { name: "walnut", hex: "#5C4033", category: "material" },
+  { name: "rust", hex: "#B7410E", category: "material" },
+  { name: "steel", hex: "#71797E", category: "material" },
+
+  // ====== NEUTRAL (11) ======
+  { name: "beige", hex: "#F5F5DC", category: "neutral" },
+  { name: "cream", hex: "#FFFDD0", category: "neutral" },
+  { name: "tan", hex: "#D2B48C", category: "neutral" },
+  { name: "khaki", hex: "#C3B091", category: "neutral" },
+  { name: "charcoal", hex: "#36454F", category: "neutral" },
+  { name: "ivory", hex: "#FFFFF0", category: "neutral" },
+  { name: "mint", hex: "#98FF98", category: "neutral" },
+  { name: "lavender", hex: "#E6E6FA", category: "neutral" },
+  { name: "plum", hex: "#DDA0DD", category: "neutral" },
+  { name: "wine", hex: "#722F37", category: "neutral" },
+  { name: "slate", hex: "#708090", category: "neutral" },
 ];
 
 /** Basic color names (used as fallback palette) */
@@ -68,6 +99,16 @@ export const basicColorNames: string[] = colors
 
 /** All color names */
 export const allColorNames: string[] = colors.map((c) => c.name);
+
+/** Colors by UI group */
+export function getColorsByCategory(category: ColorCategory): ColorEntry[] {
+  return colors.filter((c) => c.category === category);
+}
+
+/** Hex lookup for swatches */
+export function getColorHex(name: string): string {
+  return colors.find((c) => c.name === name)?.hex ?? "#71717a";
+}
 
 /**
  * Match a color name from a string (e.g. "black watch" → "black")

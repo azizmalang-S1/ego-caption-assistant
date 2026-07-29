@@ -1,6 +1,9 @@
 "use client";
 
 import { egoRules } from "@/data/egoRules";
+import PageHeader from "@/components/PageHeader";
+import PageShell from "@/components/PageShell";
+import { BookOpen, Check, XCircle } from "@/utils/icons";
 
 
 export default function RuleLibraryPage() {
@@ -8,20 +11,14 @@ export default function RuleLibraryPage() {
 
   return (
 
-    <main className="min-h-screen bg-zinc-950 p-8">
+    <PageShell maxWidth="6xl">
 
 
-      <div className="mx-auto max-w-6xl">
-
-
-        <h1 className="text-3xl font-bold text-white">
-          📚 EGO Rule Library
-        </h1>
-
-
-        <p className="mt-2 text-zinc-400">
-          Reference rules for creating correct EGO captions.
-        </p>
+        <PageHeader
+          icon={BookOpen}
+          title="EGO Rule Library"
+          description="Reference rules for correct EGO captions."
+        />
 
 
 
@@ -87,11 +84,12 @@ export default function RuleLibraryPage() {
                       bg-zinc-950
                       p-2
                       text-zinc-300
+                      flex items-start gap-2
                       "
 
                     >
 
-                      ✅ {item}
+                      <Check className="h-4 w-4 mt-0.5 text-emerald-400 flex-shrink-0" /> {item}
 
                     </li>
 
@@ -117,8 +115,8 @@ export default function RuleLibraryPage() {
                 </p>
 
 
-                <p className="mt-2 text-emerald-400">
-                  ✅ {rule.examples.good}
+                <p className="mt-2 text-emerald-400 flex items-start gap-1">
+                  <Check className="h-4 w-4 mt-0.5 flex-shrink-0" /> {rule.examples.good}
                 </p>
 
 
@@ -138,8 +136,8 @@ export default function RuleLibraryPage() {
                 </p>
 
 
-                <p className="mt-2 text-red-400">
-                  ❌ {rule.examples.bad}
+                <p className="mt-2 text-red-400 flex items-start gap-1">
+                  <XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" /> {rule.examples.bad}
                 </p>
 
 
@@ -181,10 +179,7 @@ export default function RuleLibraryPage() {
 
 
 
-      </div>
-
-
-    </main>
+    </PageShell>
 
   );
 

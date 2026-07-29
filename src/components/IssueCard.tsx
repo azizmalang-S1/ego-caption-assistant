@@ -1,4 +1,5 @@
 import { Issue } from "@/types/rule";
+import { Lightbulb } from "@/utils/icons";
 
 interface IssueCardProps {
   issue: Issue;
@@ -33,8 +34,8 @@ export default function IssueCard({
         {issue.message}
       </p>
 
-      <p className="mt-3 text-emerald-400">
-        💡 {issue.suggestion}
+      <p className="mt-3 text-emerald-400 flex items-center gap-1">
+        <Lightbulb className="h-4 w-4 inline" /> {issue.suggestion}
       </p>
 
       <p className="mt-3 text-sm text-zinc-500">

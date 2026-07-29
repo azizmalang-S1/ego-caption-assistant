@@ -9,6 +9,8 @@ import {
 
 import { verbs } from "@/data/verbs";
 import { forbiddenWords } from "@/rule-library/forbiddenWords";
+import PageShell from "@/components/PageShell";
+import CheckerCollapsibleWorkspace from "@/components/checker/CheckerCollapsibleWorkspace";
 
 
 
@@ -285,258 +287,24 @@ export default function CaptionCheckerPage(){
 
 
 
+  const charCount = caption.length;
+  const wordCount = caption.trim() ? caption.trim().split(/\s+/).length : 0;
+
   return (
-
-    <main className="min-h-screen bg-zinc-950 p-8">
-
-
-      <div className="mx-auto max-w-5xl">
-
-
-        <h1 className="text-3xl font-bold text-white">
-          ✅ Caption Checker
-        </h1>
-
-
-        <p className="mt-2 text-zinc-400">
-          Validate captions using EGO annotation rules with detailed suggestions.
-        </p>
-
-        <p className="mt-1 text-xs text-zinc-500">
-          Detects: Missing verb | Wrong verb format | Missing object | Missing hand | Wrong destination | Forbidden words | Incorrect "using" | Incorrect "and/while" | Duplicate actions
-        </p>
-
-
-
-
-
-        <div className="
-        mt-8
-        rounded-3xl
-        border
-        border-zinc-800
-        bg-zinc-900/80
-        p-6
-        ">
-
-
-
-
-
-          <textarea
-
-            value={caption}
-
-            onChange={(e)=>
-              setCaption(e.target.value)
-            }
-
-
-            placeholder="Paste caption here..."
-
-
-            className="
-            h-40
-            w-full
-            rounded-xl
-            border
-            border-zinc-700
-            bg-zinc-950
-            p-4
-            text-white
-            "
-
-          />
-
-
-
-
-          <button
-
-            onClick={checkCaption}
-
-
-            className="
-            mt-4
-            rounded-xl
-            bg-emerald-600
-            px-5
-            py-3
-            font-semibold
-            text-white
-            "
-
-          >
-
-            Check Caption
-
-          </button>
-
-
-
-
-
-
-
-          {result && (
-
-            <div className="mt-8 space-y-5">
-
-
-
-              <div className="
-              rounded-xl
-              bg-zinc-950
-              p-5
-              ">
-
-
-                <h2 className="text-xl font-bold text-white">
-
-                  Score:
-                  <span className={
-                    result.score >= 80
-                    ? "text-emerald-400"
-                    : result.score >= 40
-                    ? "text-yellow-400"
-                    : "text-red-400"
-                  }>
-                    {" "}{result.score}%
-                  </span>
-
-                </h2>
-
-
-              </div>
-
-
-
-
-
-
-
-              <div className="text-zinc-300">
-
-
-                <p>
-                  Matched Verb:
-                  <span className="text-emerald-400">
-                    {" "}{result.rule}
-                  </span>
-                </p>
-
-
-              </div>
-
-
-
-
-
-
-
-              <div>
-
-
-                <h3 className="font-bold text-white">
-                  Issues ({result.issues.length})
-                </h3>
-
-
-
-                {
-                  result.issues.length === 0
-
-                  ?
-
-                  <p className="mt-2 text-emerald-400">
-                    ✅ Caption is valid
-                  </p>
-
-
-                  :
-
-                  <div className="mt-3 space-y-4">
-
-                    {result.issues.map(
-                      (issue, idx) => (
-                        <div
-                          key={idx}
-                          className="rounded-xl border border-red-900/40 bg-red-950/30 p-4"
-                        >
-                          <div className="flex items-start gap-3">
-                            <span className="mt-0.5 text-lg">❌</span>
-                            <div className="flex-1 space-y-1">
-                              <p className="font-semibold text-red-300">
-                                {issue.problem}
-                              </p>
-                              <p className="text-sm text-zinc-400">
-                                <span className="text-zinc-500">Reason: </span>
-                                {issue.reason}
-                              </p>
-                              <p className="text-sm text-emerald-400/80">
-                                <span className="text-zinc-500">Fix: </span>
-                                {issue.suggestion}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      )
-                    )}
-
-                  </div>
-
-                }
-
-
-
-              </div>
-
-
-
-
-
-
-
-              <div className="
-              rounded-xl
-              bg-zinc-950
-              p-4
-              ">
-
-
-                <p className="text-zinc-500">
-                  Suggested Caption Format
-                </p>
-
-
-                <p className="mt-2 text-emerald-400">
-                  {result.suggestion}
-                </p>
-
-
-              </div>
-
-
-
-
-
-            </div>
-
-          )}
-
-
-
-
-
-        </div>
-
-
-
-      </div>
-
-
-    </main>
-
+    <PageShell
+      maxWidth="full"
+      className="checker-workspace !flex h-[calc(100vh-3.5rem)] !max-h-[calc(100vh-3.5rem)] !flex-col !overflow-hidden !p-2 sm:!p-3"
+    >
+      <CheckerCollapsibleWorkspace
+        caption={caption}
+        onCaptionChange={setCaption}
+        onCheck={checkCaption}
+        result={result}
+        onApplySuggestion={setCaption}
+        wordCount={wordCount}
+        charCount={charCount}
+      />
+    </PageShell>
   );
 
 

@@ -1,21 +1,45 @@
 @import "tailwindcss";
 
+/* ── PORMAN AI — Obsidian Terminal design tokens (Phase 1) ── */
 @theme {
-  --color-background: #0d1117;
-  --color-foreground: #e6edf3;
-  --color-primary: #58a6ff;
-  --color-primary-dark: #3b82f6;
-  --color-primary-light: #79c0ff;
-  --color-secondary: #161b22;
-  --color-accent: #3fb950;
-  --color-surface: #1c2333;
-  --color-surface-hover: #21262d;
-  --color-border: #30363d;
-  --color-muted: #8b949e;
-  --color-success: #3fb950;
-  --color-warning: #d29922;
-  --color-error: #f85149;
-  --color-info: #58a6ff;
+  --color-background: #06080f;
+  --color-background-elevated: #0a0e17;
+  --color-foreground: #e2e8f0;
+  --color-primary: #6366f1;
+  --color-primary-dark: #4f46e5;
+  --color-primary-light: #818cf8;
+  --color-secondary: #0f1419;
+  --color-accent: #22d3ee;
+  --color-surface: #111827;
+  --color-surface-hover: #1a2332;
+  --color-border: #1e293b;
+  --color-border-glass: #ffffff14;
+  --color-muted: #64748b;
+  --color-data: #a5b4fc;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-error: #f87171;
+  --color-info: #38bdf8;
+  --color-workspace: #f97316;
+
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ── Root custom properties (glass, glow — not Tailwind color slots) ── */
+:root {
+  --glass-fill: rgba(255, 255, 255, 0.03);
+  --glass-fill-hover: rgba(255, 255, 255, 0.06);
+  --glass-fill-elevated: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-hover: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.05);
+  --glow-primary: rgba(99, 102, 241, 0.25);
+  --glow-accent: rgba(34, 211, 238, 0.2);
+  --glow-workspace: rgba(249, 115, 22, 0.22);
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --shadow-glass-elevated: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --noise-opacity: 0.025;
 }
 
 * {
@@ -31,17 +55,20 @@ body {
   margin: 0;
   background: var(--color-background);
   color: var(--color-foreground);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
   color: var(--color-foreground);
 }
 
-/* ⬇ FIX: Dark dropdowns — no more white menus */
+/* ── Dark dropdowns ── */
 select {
   appearance: none;
   -webkit-appearance: none;
@@ -49,10 +76,10 @@ select {
   background-color: var(--color-secondary) !important;
   color: var(--color-foreground) !important;
   border: 1px solid var(--color-border) !important;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px 12px;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b949e' d='M3 5l3 3 3-3'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M3 5l3 3 3-3'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   padding-right: 30px;
@@ -67,28 +94,272 @@ select option {
 select:focus {
   outline: none;
   border-color: var(--color-primary) !important;
-  box-shadow: 0 0 0 1px var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary), 0 0 12px var(--glow-primary);
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--color-surface); }
-::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
 
-/* Utility classes */
+::-webkit-scrollbar-track {
+  background: var(--color-surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted);
+}
+
+/* ── Ambient background layers (used by BackgroundEffects) ── */
+.bg-grid-mesh {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 20%, transparent 75%);
+}
+
+.bg-noise-texture {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--noise-opacity);
+  mix-blend-mode: overlay;
+}
+
+/* ── Glass panel system ── */
+.glass-panel {
+  background: var(--glass-fill);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-highlight);
+}
+
+.glass-panel-elevated {
+  background: var(--glass-fill-elevated);
+  backdrop-filter: blur(20px) saturate(200%);
+  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  border: 1px solid var(--glass-border-hover);
+  box-shadow: var(--shadow-glass-elevated), inset 0 1px 0 var(--glass-highlight);
+}
+
+.glass-panel-inset {
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.glass-panel:hover {
+  border-color: var(--glass-border-hover);
+}
+
+.glass-glow-primary {
+  box-shadow:
+    var(--shadow-glass),
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 24px var(--glow-primary);
+}
+
+.glass-glow-accent {
+  box-shadow:
+    var(--shadow-glass),
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 24px var(--glow-accent);
+}
+
+/* Workspace zone accent — orange only as separator glow (#f97316) */
+.workspace-zone {
+  border-color: color-mix(in srgb, var(--color-workspace) 55%, transparent) !important;
+  box-shadow:
+    var(--shadow-glass-elevated),
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px color-mix(in srgb, var(--color-workspace) 25%, transparent),
+    0 0 28px var(--glow-workspace);
+}
+
+.ai-info-banner {
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-success) 12%, transparent),
+      color-mix(in srgb, var(--color-accent) 10%, transparent) 55%,
+      color-mix(in srgb, var(--glass-fill-elevated) 80%, transparent)
+    );
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--glass-border));
+  box-shadow:
+    var(--shadow-glass),
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 32px color-mix(in srgb, var(--color-accent) 18%, transparent),
+    0 0 48px color-mix(in srgb, var(--color-success) 10%, transparent);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+}
+
+/* ── Tailwind v4 utilities ── */
 @utility input-field {
   @apply w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-secondary)] px-3 py-2 text-sm text-[color:var(--color-foreground)] placeholder-[color:var(--color-muted)] outline-none transition-all duration-200 focus:border-[color:var(--color-primary)] focus:ring-1 focus:ring-[color:var(--color-primary)];
 }
 
+@utility glass-input {
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-foreground);
+  outline: none;
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.glass-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary), 0 0 12px var(--glow-primary);
+}
+
 @utility btn-primary {
-  @apply rounded-lg bg-[color:var(--color-primary)] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-[color:var(--color-primary-dark)] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply rounded-lg px-4 py-2 text-sm font-medium text-white transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+  box-shadow: 0 4px 20px var(--glow-primary);
 }
 
 @utility btn-ghost {
-  @apply rounded-lg border border-[color:var(--color-border)] px-4 py-2 text-sm font-medium text-[color:var(--color-muted)] transition-all duration-200 hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-foreground)] active:scale-[0.97];
+  @apply rounded-lg px-4 py-2 text-sm font-medium text-[color:var(--color-muted)] transition-all duration-200 active:scale-[0.97];
+  border: 1px solid var(--glass-border);
+  background: var(--glass-fill);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.btn-ghost:hover {
+  border-color: var(--color-primary);
+  color: var(--color-foreground);
+  box-shadow: 0 0 16px var(--glow-primary);
 }
 
 @utility btn-danger {
-  @apply rounded-lg bg-[color:var(--color-error)]/10 px-4 py-2 text-sm font-medium text-[color:var(--color-error)] transition-all duration-200 hover:bg-[color:var(--color-error)]/20 active:scale-[0.97];
+  @apply rounded-lg px-4 py-2 text-sm font-medium text-[color:var(--color-error)] transition-all duration-200 active:scale-[0.97];
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+}
+
+.btn-danger:hover {
+  background: color-mix(in srgb, var(--color-error) 22%, transparent);
+}
+
+@utility glass-panel {
+  background: var(--glass-fill);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-highlight);
+}
+
+@utility glass-panel-elevated {
+  background: var(--glass-fill-elevated);
+  backdrop-filter: blur(20px) saturate(200%);
+  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  border: 1px solid var(--glass-border-hover);
+  box-shadow: var(--shadow-glass-elevated), inset 0 1px 0 var(--glass-highlight);
+}
+
+@utility glass-panel-inset {
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+@utility font-data {
+  font-family: var(--font-mono);
+}
+
+/* ── Caption Checker shell (UI layout only) ── */
+.checker-workspace .checker-suggest-card {
+  min-height: 0;
+  max-height: 100%;
+}
+
+.checker-shell {
+  min-height: 0;
+  width: 100%;
+}
+
+.checker-top-grid {
+  width: 100%;
+}
+
+.checker-zone {
+  min-height: 0;
+}
+
+.checker-validation-zone {
+  min-height: 0;
+}
+
+@media (max-height: 820px) {
+  .checker-workspace.checker-workspace {
+    padding: 0.375rem !important;
+  }
+
+  .checker-shell {
+    gap: 0.375rem;
+  }
+
+  .checker-top-grid {
+    height: 140px !important;
+  }
+
+  .checker-workspace .checker-zone {
+    padding: 0.5rem !important;
+    border-radius: 0.875rem;
+  }
+
+  .checker-panel-header {
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .checker-top-grid {
+    height: 125px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .checker-top-grid {
+    height: auto !important;
+    min-height: 0;
+    grid-template-rows: 140px 140px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .checker-workspace .checker-zone h2 {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

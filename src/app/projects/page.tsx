@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
+import PageShell from "@/components/PageShell";
+import { Folder } from "@/utils/icons";
 
 
 export default function ProjectsPage() {
@@ -44,20 +47,14 @@ export default function ProjectsPage() {
 
   return (
 
-    <main className="min-h-screen bg-zinc-950 p-8">
+    <PageShell maxWidth="7xl">
 
 
-      <div className="mx-auto max-w-7xl">
-
-
-        <h1 className="text-3xl font-bold text-white">
-          📁 Project Center
-        </h1>
-
-
-        <p className="mt-2 text-zinc-400">
-          Manage annotation projects and available tasks.
-        </p>
+        <PageHeader
+          icon={Folder}
+          title="Project Center"
+          description="Manage annotation projects and tasks."
+        />
 
 
 
@@ -253,10 +250,7 @@ export default function ProjectsPage() {
 
 
 
-      </div>
-
-
-    </main>
+    </PageShell>
 
   );
 

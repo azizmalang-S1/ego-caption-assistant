@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { getProjectById, deleteProject } from "@/utils/projectStorage";
 import type { Project } from "@/types/project";
+import PageShell from "@/components/PageShell";
 
 export default function ProjectDetailPage() {
   const params = useParams<{ id: string }>();
@@ -29,29 +30,28 @@ export default function ProjectDetailPage() {
 
   if (project === null) {
     return (
-      <main className="min-h-screen bg-zinc-950 p-8">
-        <div className="mx-auto max-w-4xl text-center">
+      <PageShell maxWidth="4xl">
+        <div className="text-center">
           <p className="text-4xl">🔍</p>
           <p className="mt-4 text-lg font-semibold text-white">
             Project not found
           </p>
           <Link
             href="/projects"
-            className="mt-6 inline-block rounded-xl border border-zinc-700 px-4 py-2 text-white hover:bg-zinc-800"
+            className="btn-ghost mt-6 inline-block"
           >
             Back to Projects
           </Link>
         </div>
-      </main>
+      </PageShell>
     );
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 p-8">
-      <div className="mx-auto max-w-4xl">
-        <Link href="/projects" className="text-sm text-zinc-400 hover:text-white">
-          ← Back to Projects
-        </Link>
+    <PageShell maxWidth="4xl">
+      <Link href="/projects" className="text-sm text-zinc-400 hover:text-white">
+        ← Back to Projects
+      </Link>
 
         <div className="mt-4 flex items-start justify-between">
           <div>
@@ -103,7 +103,6 @@ export default function ProjectDetailPage() {
             {project.instructions || "No instructions provided yet."}
           </p>
         </div>
-      </div>
-    </main>
+    </PageShell>
   );
 }

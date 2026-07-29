@@ -1,17 +1,30 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import type { DetectedObject, ModelLoadState } from "@/types/ai";
-import { loadModel, analyzeImage, onModelLoadStateChange, getModelLoadState } from "@/utils/objectDetection";
+import {
+  analyzeImage,
+  onModelLoadStateChange,
+  getModelLoadState,
+} from "@/utils/objectDetection";
+import { AlertTriangle, Bot, Film, Sparkles, Upload } from "@/utils/icons";
 
 interface AIImageUploaderProps {
   onObjectsDetected: (objects: DetectedObject[]) => void;
   onImageLoaded: (imageUrl: string) => void;
+  /** Optional UI hook — does not alter detection behavior */
+  onAnalyzingChange?: (analyzing: boolean) => void;
 }
 
+/**
+ * Image input + COCO-SSD detection. Detection pipeline unchanged;
+ * presentation updated for PORMAN AI glass theme.
+ */
 export default function AIImageUploader({
   onObjectsDetected,
   onImageLoaded,
+  onAnalyzingChange,
 }: AIImageUploaderProps) {
   const [dragOver, setDragOver] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -23,54 +36,62 @@ export default function AIImageUploader({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Subscribe to model load state changes
   useEffect(() => {
     const unsub = onModelLoadStateChange(setModelState);
     return unsub;
   }, []);
 
-  // Draw bounding boxes on canvas whenever detected objects change
   useEffect(() => {
     if (!imageUrl || !canvasRef.current) return;
     drawBoundingBoxes(canvasRef.current, imageUrl, detected);
   }, [imageUrl, detected]);
 
-  const handleFile = useCallback(async (file: File) => {
-    // Validate file type
-    if (!file.type.startsWith("image/")) {
-      setError("Please upload an image file (PNG, JPG, WEBP).");
-      return;
-    }
+  const setAnalyzingState = useCallback(
+    (value: boolean) => {
+      setAnalyzing(value);
+      onAnalyzingChange?.(value);
+    },
+    [onAnalyzingChange]
+  );
 
-    setError(null);
-    setAnalyzing(true);
-    setDetected([]);
+  const handleFile = useCallback(
+    async (file: File) => {
+      if (!file.type.startsWith("image/")) {
+        setError("Please upload an image file (PNG, JPG, WEBP).");
+        return;
+      }
 
-    // Create local preview URL
-    const url = URL.createObjectURL(file);
-    setImageUrl(url);
-    onImageLoaded(url);
+      setError(null);
+      setAnalyzingState(true);
+      setDetected([]);
 
-    try {
-      // Run object detection
-      const results = await analyzeImage(file);
-      setDetected(results);
-      onObjectsDetected(results);
-    } catch (err) {
-      console.error("Detection error:", err);
-      setError("Object detection failed. Try a different image.");
-    } finally {
-      setAnalyzing(false);
-    }
-  }, [onObjectsDetected, onImageLoaded]);
+      const url = URL.createObjectURL(file);
+      setImageUrl(url);
+      onImageLoaded(url);
 
-  // ── Drop handler ──
-  const onDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOver(false);
-    const file = e.dataTransfer.files[0];
-    if (file) handleFile(file);
-  }, [handleFile]);
+      try {
+        const results = await analyzeImage(file);
+        setDetected(results);
+        onObjectsDetected(results);
+      } catch (err) {
+        console.error("Detection error:", err);
+        setError("Object detection failed. Try a different image.");
+      } finally {
+        setAnalyzingState(false);
+      }
+    },
+    [onObjectsDetected, onImageLoaded, setAnalyzingState]
+  );
+
+  const onDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setDragOver(false);
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    },
+    [handleFile]
+  );
 
   const onDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -79,206 +100,179 @@ export default function AIImageUploader({
 
   const onDragLeave = useCallback(() => setDragOver(false), []);
 
-  // ── Click to upload ──
   const onClickUpload = useCallback(() => {
     fileInputRef.current?.click();
   }, []);
 
-  const onFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) handleFile(file);
-  }, [handleFile]);
+  const onFileChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) handleFile(file);
+    },
+    [handleFile]
+  );
 
-  // ── Retry ──
   const retry = useCallback(() => {
     setImageUrl(null);
     setDetected([]);
     setError(null);
-  }, []);
+    setAnalyzingState(false);
+  }, [setAnalyzingState]);
 
   return (
-    <div className="space-y-4">
-      {/* Drop zone */}
-      {!imageUrl && (
-        <div
-          onDrop={onDrop}
-          onDragOver={onDragOver}
-          onDragLeave={onDragLeave}
-          onClick={onClickUpload}
-          className={`cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-all ${
-            dragOver
-              ? "border-[color:var(--color-primary)] bg-[color:var(--color-primary)]/5"
-              : "border-zinc-700 bg-zinc-900/50 hover:border-zinc-500"
-          }`}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={onFileChange}
-          />
+    <div className="glass-panel-elevated space-y-4 rounded-2xl p-5 sm:p-6">
+      <div className="flex items-center gap-2">
+        <Film className="h-4 w-4 text-[color:var(--color-accent)]" />
+        <h2 className="text-base font-semibold text-white">Image input</h2>
+      </div>
+      <p className="text-xs text-[color:var(--color-muted)]">
+        Upload a frame — AI detects objects, colors, and positions.
+      </p>
 
-          <div className="flex flex-col items-center gap-3">
-            <span className="text-4xl">📸</span>
-            <p className="text-lg font-semibold text-white">Upload an Image</p>
-            <p className="text-sm text-zinc-400">
-              Drag & drop an image here, or click to browse
-            </p>
-            <p className="text-xs text-zinc-500">
-              AI will detect objects, colors, and positions
-            </p>
+      <AnimatePresence mode="wait">
+        {!imageUrl && (
+          <motion.div
+            key="drop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onDrop={onDrop}
+            onDragOver={onDragOver}
+            onDragLeave={onDragLeave}
+            onClick={onClickUpload}
+            className={`cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-all ${
+              dragOver
+                ? "border-[color:var(--color-primary)] bg-[color:var(--color-primary)]/10"
+                : "border-[color:var(--glass-border)] bg-[color:var(--glass-fill)] hover:border-[color:var(--glass-border-hover)]"
+            }`}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={onFileChange}
+            />
 
-            {/* Model load state */}
-            {modelState === "loading" && (
-              <div className="mt-2 flex items-center gap-2 text-sm text-yellow-400">
-                <span className="inline-block h-3 w-3 animate-pulse rounded-full bg-yellow-400" />
-                Loading AI model... (first time only)
+            <div className="flex flex-col items-center gap-3">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[color:var(--glass-border)] bg-[color:var(--glass-fill)] text-[color:var(--color-primary-light)]">
+                <Upload className="h-6 w-6" />
               </div>
-            )}
-            {modelState === "error" && (
-              <p className="mt-2 text-sm text-red-400">
-                ❌ Model failed to load. Refresh and try again.
+              <p className="text-lg font-semibold text-white">Upload an image</p>
+              <p className="text-sm text-[color:var(--color-muted)]">
+                Drag & drop, or click to browse
               </p>
-            )}
-          </div>
-        </div>
-      )}
+              <p className="flex items-center gap-1.5 text-xs text-[color:var(--color-muted)]">
+                <Bot className="h-3 w-3 text-[color:var(--color-accent)]" /> COCO-SSD
+                vision · color · position
+              </p>
 
-      {/* Image preview + bounding boxes */}
+              {modelState === "loading" && (
+                <div className="mt-2 flex items-center gap-2 text-sm text-[color:var(--color-warning)]">
+                  <span className="inline-block h-3 w-3 animate-pulse rounded-full bg-[color:var(--color-warning)]" />
+                  Loading AI model… (first time only)
+                </div>
+              )}
+              {modelState === "error" && (
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-[color:var(--color-error)]">
+                  <AlertTriangle className="h-4 w-4" /> Model failed to load.
+                  Refresh and try again.
+                </p>
+              )}
+              {modelState === "ready" && (
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-[color:var(--color-success)]">
+                  <Sparkles className="h-3 w-3" /> Model ready
+                </p>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {imageUrl && (
         <div className="relative">
           <canvas
             ref={canvasRef}
-            className="w-full rounded-2xl border border-zinc-700"
+            className="w-full rounded-2xl border border-[color:var(--glass-border)]"
             style={{ maxHeight: "400px", objectFit: "contain" }}
           />
 
-          {/* Analyzing overlay */}
           {analyzing && (
-            <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/60">
+            <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/60 backdrop-blur-[2px]">
               <div className="text-center">
                 <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                <p className="text-sm font-medium text-white">Analyzing objects...</p>
-                <p className="mt-1 text-xs text-zinc-400">Running COCO-SSD model</p>
+                <p className="text-sm font-medium text-white">Analyzing objects…</p>
+                <p className="mt-1 text-xs text-[color:var(--color-muted)]">
+                  Running COCO-SSD model
+                </p>
               </div>
             </div>
           )}
 
-          {/* Change / retry button */}
           <div className="mt-3 flex gap-2">
-            <button onClick={retry} className="btn-ghost flex-1 py-2 text-sm">
-              🔄 Change Image
+            <button type="button" onClick={retry} className="btn-ghost flex-1 py-2 text-sm">
+              Change image
             </button>
           </div>
         </div>
       )}
 
-      {/* Error display */}
       {error && (
-        <div className="rounded-xl bg-red-900/20 p-4 text-sm text-red-400">
-          ❌ {error}
+        <div className="flex items-start gap-2 rounded-xl border border-[color:var(--color-error)]/30 bg-[color:var(--color-error)]/10 p-4 text-sm text-[color:var(--color-error)]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          {error}
         </div>
       )}
 
-      {/* Detected objects list */}
-      {detected.length > 0 && !analyzing && (
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
-          <h3 className="mb-3 text-sm font-semibold text-white">
-            🎯 Detected Objects
-          </h3>
-          <div className="space-y-2">
-            {detected.map((obj, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between rounded-xl bg-zinc-950 px-4 py-3"
-              >
-                <div className="flex items-center gap-3">
-                  {/* Color swatch */}
-                  {obj.color && (
-                    <span
-                      className="inline-block h-4 w-4 rounded-full border border-zinc-600"
-                      style={{ backgroundColor: obj.color }}
-                      title={obj.color}
-                    />
-                  )}
-                  <div>
-                    <p className="text-sm font-medium text-white">
-                      {obj.matchedObject || obj.label}
-                    </p>
-                    <p className="text-xs text-zinc-500">
-                      Raw: {obj.label}
-                      {obj.position ? ` · ${obj.position}` : ""}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs font-medium text-emerald-400">
-                    {(obj.confidence * 100).toFixed(0)}%
-                  </p>
-                  {obj.matchedObject ? (
-                    <p className="text-[10px] text-zinc-500">in objects.ts ✓</p>
-                  ) : (
-                    <p className="text-[10px] text-yellow-500">not in library</p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Model loading notice */}
       {modelState === "loading" && !imageUrl && (
-        <div className="rounded-xl bg-yellow-900/20 p-4 text-sm text-yellow-400">
-          ⏳ Loading TensorFlow.js model (first visit only)... This takes a few seconds.
+        <div className="rounded-xl border border-[color:var(--color-warning)]/30 bg-[color:var(--color-warning)]/10 p-3 text-xs text-[color:var(--color-warning)]">
+          Loading TensorFlow.js model (first visit only)… This takes a few seconds.
         </div>
       )}
     </div>
   );
 }
 
-// ── Canvas drawing helper ──
-
-function drawBoundingBoxes(canvas: HTMLCanvasElement, imageUrl: string, objects: DetectedObject[]) {
-
+function drawBoundingBoxes(
+  canvas: HTMLCanvasElement,
+  imageUrl: string,
+  objects: DetectedObject[]
+) {
   const img = new Image();
   img.onload = () => {
     const ctx = canvas.getContext("2d")!;
 
-    // Set canvas size to match display size, but maintain aspect ratio
     const maxWidth = canvas.clientWidth;
     const maxHeight = 400;
-    const scale = Math.min(maxWidth / img.naturalWidth, maxHeight / img.naturalHeight, 1);
+    const scale = Math.min(
+      maxWidth / img.naturalWidth,
+      maxHeight / img.naturalHeight,
+      1
+    );
     const displayWidth = img.naturalWidth * scale;
     const displayHeight = img.naturalHeight * scale;
 
     canvas.width = displayWidth;
     canvas.height = displayHeight;
 
-    // Draw image
     ctx.drawImage(img, 0, 0, displayWidth, displayHeight);
 
-    // Draw bounding boxes
     for (const obj of objects) {
       const x = obj.bbox.x * displayWidth;
       const y = obj.bbox.y * displayHeight;
       const w = obj.bbox.width * displayWidth;
       const h = obj.bbox.height * displayHeight;
 
-      // Box
-      ctx.strokeStyle = "#22c55e";
+      ctx.strokeStyle = "#22d3ee";
       ctx.lineWidth = 2;
       ctx.strokeRect(x, y, w, h);
 
-      // Label background
       const label = obj.matchedObject || obj.label;
       const labelText = `${label} ${(obj.confidence * 100).toFixed(0)}%`;
-      ctx.fillStyle = "rgba(34, 197, 94, 0.8)";
+      ctx.fillStyle = "rgba(34, 211, 238, 0.85)";
       const textWidth = ctx.measureText(labelText).width;
       ctx.fillRect(x, y - 22, textWidth + 12, 22);
 
-      // Label text
       ctx.fillStyle = "#ffffff";
       ctx.font = "12px system-ui, sans-serif";
       ctx.fillText(labelText, x + 6, y - 6);

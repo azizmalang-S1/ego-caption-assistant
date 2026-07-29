@@ -49,14 +49,14 @@ export function getObjectCategory(obj: string): string {
 }
 
 export const OBJECT_DISPLAY_CATEGORIES_LIST = [
-  "Electronics",
+  "Food",
   "Kitchen",
   "Clothing",
-  "Food",
+  "Electronics",
   "Tools",
   "Workspace",
-  "Containers",
   "Household",
+  "Containers",
 ] as const;
 
 export type ObjectCategory = typeof OBJECT_DISPLAY_CATEGORIES_LIST[number];

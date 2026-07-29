@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { loadData, saveData } from "@/utils/storage";
+import { ClipboardList, Check, XCircle } from "@/utils/icons";
 
 interface CaptionUsage {
   caption: string;
@@ -48,11 +49,14 @@ export default function UseCaptionTracker({ caption }: { caption: string }) {
   if (!caption) return null;
 
   return (
-    <div className="rounded-2xl border border-zinc-700 bg-zinc-900/60 p-4">
-      <div className="flex items-center justify-between">
+    <div className="glass-panel rounded-xl p-4">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-white">📋 Use Caption</h3>
-          <p className="mt-0.5 text-xs text-zinc-500">
+          <h3 className="flex items-center gap-1 text-sm font-semibold text-white">
+            <ClipboardList className="h-4 w-4 text-[color:var(--color-accent)]" />{" "}
+            Use Caption
+          </h3>
+          <p className="mt-0.5 text-xs text-[color:var(--color-muted)]">
             Use this caption in your annotation
           </p>
         </div>
@@ -64,12 +68,12 @@ export default function UseCaptionTracker({ caption }: { caption: string }) {
               className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all ${
                 step <= usedCount
                   ? step === maxUses
-                    ? "bg-emerald-600 text-white"
-                    : "bg-emerald-600/70 text-white"
-                  : "border border-zinc-600 text-zinc-500"
+                    ? "bg-[color:var(--color-success)] text-white shadow-[0_0_12px_var(--color-success)]"
+                    : "bg-[color:var(--color-primary)]/80 text-white"
+                  : "border border-[color:var(--glass-border)] text-[color:var(--color-muted)]"
               }`}
             >
-              {step <= usedCount ? "✓" : step}
+              {step <= usedCount ? <Check className="h-4 w-4" /> : step}
             </div>
           ))}
         </div>
@@ -77,29 +81,35 @@ export default function UseCaptionTracker({ caption }: { caption: string }) {
 
       <div className="mt-3 flex items-center gap-3">
         <button
+          type="button"
           onClick={handleUse}
           disabled={reachedLimit || !caption}
           className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all ${
             reachedLimit
-              ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
-              : "bg-emerald-600 text-white hover:bg-emerald-700"
+              ? "cursor-not-allowed bg-[color:var(--glass-fill)] text-[color:var(--color-muted)]"
+              : "btn-primary"
           }`}
         >
-          {reachedLimit
-            ? "❌ Limit Reached"
-            : usedCount === 0
-            ? "Use This Caption"
-            : usedCount === 1
-            ? "Use Again (2/3)"
-            : usedCount === 2
-            ? "Use Again (3/3)"
-            : ""}
+          {reachedLimit ? (
+            <>
+              <XCircle className="mr-1 inline h-4 w-4" /> Limit Reached
+            </>
+          ) : usedCount === 0 ? (
+            "Use This Caption"
+          ) : usedCount === 1 ? (
+            "Use Again (2/3)"
+          ) : usedCount === 2 ? (
+            "Use Again (3/3)"
+          ) : (
+            ""
+          )}
         </button>
 
         {usedCount > 0 && (
           <button
+            type="button"
             onClick={handleReset}
-            className="rounded-xl border border-zinc-700 px-4 py-2.5 text-xs text-zinc-400 hover:text-white"
+            className="btn-ghost px-4 py-2.5 text-xs"
           >
             Reset
           </button>
@@ -107,7 +117,7 @@ export default function UseCaptionTracker({ caption }: { caption: string }) {
       </div>
 
       {reachedLimit && (
-        <div className="mt-3 rounded-lg bg-yellow-900/30 px-3 py-2 text-xs text-yellow-300">
+        <div className="mt-3 rounded-lg border border-[color:var(--color-warning)]/30 bg-[color:var(--color-warning)]/10 px-3 py-2 text-xs text-[color:var(--color-warning)]">
           Caption limit reached. Create a new variation.
         </div>
       )}

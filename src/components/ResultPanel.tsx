@@ -1,6 +1,7 @@
 import { CheckResult } from "@/types/rule";
 import ScoreCard from "./ScoreCard";
 import IssueCard from "./IssueCard";
+import { Sparkles } from "@/utils/icons";
 
 interface ResultPanelProps {
   result: CheckResult;
@@ -26,8 +27,10 @@ export default function ResultPanel({
           ))}
         </div>
       ) : (
-        <div className="mt-6 rounded-lg border border-emerald-700 bg-emerald-900/20 p-4 text-center text-emerald-400">
-          🎉 No issues found.
+        <div className="mt-6 rounded-lg border border-emerald-700 bg-emerald-900/20 p-4 text-center">
+          <p className="text-emerald-400 flex items-center justify-center gap-1">
+            <Sparkles className="h-4 w-4" /> No issues found.
+          </p>
         </div>
       )}
     </div>

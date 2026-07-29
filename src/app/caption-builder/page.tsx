@@ -1,19 +1,20 @@
 "use client";
 
 import BuilderWorkspace from "@/components/builder/BuilderWorkspace";
+import PageHeader from "@/components/PageHeader";
+import PageShell from "@/components/PageShell";
+import { Pen } from "@/utils/icons";
 
 export default function CaptionBuilderPage() {
   return (
-    <main className="min-h-screen bg-zinc-950">
-      <div className="mx-auto max-w-7xl px-4 py-6">
-        <h1 className="text-2xl font-bold text-white">✍️ Caption Builder</h1>
-        <p className="mt-1 text-sm text-zinc-400">
-          Smart Library — Search, A-Z, Categories, Favorites, Color Picker
-        </p>
-        <div className="mt-6">
-          <BuilderWorkspace />
-        </div>
+    <PageShell
+      maxWidth="full"
+      className="!flex h-[calc(100vh-3.5rem)] !flex-col !overflow-hidden !p-3"
+    >
+      <PageHeader icon={Pen} title="Caption Builder" />
+      <div className="mt-2 min-h-0 flex-1">
+        <BuilderWorkspace />
       </div>
-    </main>
+    </PageShell>
   );
 }

@@ -1,0 +1,215 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { ClipboardCopy, Lightbulb, Zap } from "@/utils/icons";
+import {
+  suggestCaption,
+  type ValidatorIssueInput,
+} from "@/utils/suggestCaption";
+
+interface SuggestedCaptionCardProps {
+  caption: string;
+  validatorIssues?: ValidatorIssueInput[];
+  onUseSuggestion: (suggestion: string) => void;
+  /** Optional layout classes (e.g. flex-1 in Validation zone) */
+  className?: string;
+}
+
+/**
+ * Suggested Caption card — placement/readability UI only.
+ * Internal scroll · sticky Use Suggestion / Copy.
+ */
+export default function SuggestedCaptionCard({
+  caption,
+  validatorIssues = [],
+  onUseSuggestion,
+  className = "",
+}: SuggestedCaptionCardProps) {
+  const [copied, setCopied] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const result = useMemo(
+    () => suggestCaption(caption, validatorIssues),
+    [caption, validatorIssues]
+  );
+
+  useEffect(() => {
+    setDismissed(false);
+    setSelectedIndex(0);
+  }, [caption, validatorIssues]);
+
+  const activeSuggestion =
+    result?.suggestions[selectedIndex] ?? result?.suggestion ?? "";
+
+  useEffect(() => {
+    if (!result || dismissed) return;
+
+    function onKeyDown(e: KeyboardEvent) {
+      const meta = e.ctrlKey || e.metaKey;
+
+      if (meta && e.key === "Enter") {
+        e.preventDefault();
+        onUseSuggestion(activeSuggestion);
+        return;
+      }
+
+      if (meta && e.shiftKey && (e.key === "C" || e.key === "c")) {
+        e.preventDefault();
+        void handleCopy();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setDismissed(true);
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [result, dismissed, onUseSuggestion, activeSuggestion]);
+
+  async function handleCopy() {
+    if (!activeSuggestion) return;
+    try {
+      await navigator.clipboard.writeText(activeSuggestion);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1400);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  if (!result || dismissed) return null;
+
+  if (
+    result.issues.length === 0 &&
+    result.objectCandidates.length === 0 &&
+    normalizeEq(result.suggestion, caption)
+  ) {
+    return null;
+  }
+
+  const variants = result.suggestions.length
+    ? result.suggestions
+    : [result.suggestion];
+
+  return (
+    <div
+      className={`flex min-h-0 max-h-full w-full flex-col overflow-hidden rounded-xl border border-[color:var(--color-accent)]/30 bg-[color:var(--color-surface)] shadow-[0_8px_24px_rgba(0,0,0,0.35)] ${className}`}
+    >
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 px-2.5 py-1.5 sm:px-3 sm:py-2">
+        <p className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-[0.14em] text-[color:var(--color-accent)]">
+          <Lightbulb className="h-4 w-4 shrink-0" />
+          Suggested Caption
+        </p>
+        <span className="font-data text-[9px] uppercase tracking-wider text-[color:var(--color-muted)]">
+          EGO Subgoal
+        </span>
+      </div>
+
+      <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain px-2.5 py-1.5 sm:px-3">
+        {result.issues.length > 0 && (
+          <div>
+            <p className="mb-0.5 font-data text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-muted)]">
+              Detected Issues
+            </p>
+            <ul className="space-y-0.5">
+              {result.issues.map((issue) => (
+                <li
+                  key={issue.id}
+                  className="text-[13px] leading-snug text-[color:var(--color-warning)]"
+                >
+                  · {issue.error}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {result.objectCandidates.length > 0 && (
+          <div>
+            <p className="mb-0.5 font-data text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-muted)]">
+              Object matches
+            </p>
+            <div className="flex flex-wrap gap-1">
+              {result.objectCandidates.map((obj) => (
+                <span
+                  key={obj}
+                  className="rounded-full border border-[color:var(--color-primary)]/30 bg-[color:var(--color-primary)]/10 px-2 py-0.5 text-xs text-[color:var(--color-primary-light)]"
+                >
+                  {obj}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <p className="mb-0.5 font-data text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-muted)]">
+            Suggestions
+          </p>
+          <div className="space-y-1">
+            {variants.map((text, index) => {
+              const selected = index === selectedIndex;
+              return (
+                <button
+                  key={`${index}-${text}`}
+                  type="button"
+                  onClick={() => setSelectedIndex(index)}
+                  className={`w-full rounded-lg border px-2.5 py-1.5 text-left transition ${
+                    selected
+                      ? "border-[color:var(--color-accent)]/50 bg-[color:var(--color-accent)]/10"
+                      : "border-[color:var(--glass-border)] bg-[color:var(--glass-fill)] hover:border-white/20"
+                  }`}
+                >
+                  <p className="font-data text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-muted)]">
+                    Suggestion {index + 1}
+                  </p>
+                  <p className="mt-0.5 font-data text-sm leading-snug text-white">
+                    {text}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="shrink-0 border-t border-white/10 bg-[#0b1220] px-2.5 py-1.5 sm:px-3 sm:py-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onUseSuggestion(activeSuggestion)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--color-accent)]/40 bg-[color:var(--color-accent)]/15 px-3 py-1.5 text-xs font-medium text-[color:var(--color-accent)] transition hover:bg-[color:var(--color-accent)]/25"
+          >
+            <Zap className="h-3.5 w-3.5" />
+            Use Suggestion
+          </button>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--glass-border)] bg-[color:var(--glass-fill)] px-3 py-1.5 text-xs text-[color:var(--color-muted)] transition hover:text-white"
+          >
+            <ClipboardCopy className="h-3.5 w-3.5" />
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+        <p className="mt-1 font-data text-[9px] text-[color:var(--color-muted)]">
+          Ctrl+Enter · Ctrl+Shift+C · Esc
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function normalizeEq(a: string, b: string): boolean {
+  const n = (s: string) =>
+    s
+      .toLowerCase()
+      .trim()
+      .replace(/\.+$/, "")
+      .replace(/\s+/g, " ");
+  return n(a) === n(b);
+}

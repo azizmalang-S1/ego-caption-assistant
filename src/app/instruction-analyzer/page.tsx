@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import PageHeader from "@/components/PageHeader";
+import PageShell from "@/components/PageShell";
+import { Brain, Check, FileText } from "@/utils/icons";
 
 
 export default function InstructionAnalyzerPage() {
@@ -86,20 +89,14 @@ export default function InstructionAnalyzerPage() {
 
   return (
 
-    <main className="min-h-screen bg-zinc-950 p-8">
+    <PageShell maxWidth="6xl">
 
 
-      <div className="mx-auto max-w-6xl">
-
-
-        <h1 className="text-3xl font-bold text-white">
-          🧠 Instruction Analyzer
-        </h1>
-
-
-        <p className="mt-2 text-zinc-400">
-          Analyze instructions and generate annotation projects.
-        </p>
+        <PageHeader
+          icon={Brain}
+          title="Instruction Analyzer"
+          description="Analyze instructions and generate project checklists."
+        />
 
 
 
@@ -117,7 +114,7 @@ export default function InstructionAnalyzerPage() {
 
 
             <h2 className="text-xl font-bold text-white">
-              Project Instruction
+              <FileText className="h-5 w-5 inline mr-2" /> Project Instruction
             </h2>
 
 
@@ -233,10 +230,10 @@ export default function InstructionAnalyzerPage() {
                     Rules
                   </p>
 
-                  <ul className="text-zinc-300">
-                    <li>✅ Tight bounding boxes</li>
-                    <li>✅ Visible objects only</li>
-                    <li>✅ Ignore shadows</li>
+                  <ul className="text-zinc-300 space-y-1">
+                    <li className="flex items-center gap-1"><Check className="h-4 w-4 text-emerald-400" /> Tight bounding boxes</li>
+                    <li className="flex items-center gap-1"><Check className="h-4 w-4 text-emerald-400" /> Visible objects only</li>
+                    <li className="flex items-center gap-1"><Check className="h-4 w-4 text-emerald-400" /> Ignore shadows</li>
                   </ul>
 
                 </div>
@@ -280,10 +277,8 @@ export default function InstructionAnalyzerPage() {
         </div>
 
 
-      </div>
 
-
-    </main>
+    </PageShell>
 
   );
 
