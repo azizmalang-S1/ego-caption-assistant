@@ -21,6 +21,9 @@ const VERBS_NEED_DESTINATION = new Set([
   "transfer",
   "scoop",
   "spread",
+  "carry",
+  "plug",
+  "attach",
 ]);
 
 /**

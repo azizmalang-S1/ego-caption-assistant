@@ -8,6 +8,7 @@ import CaptionHistory from "./CaptionHistory";
 import FavoriteCaptions from "./FavoriteCaptions";
 import RuleLibrary from "./RuleLibrary";
 import SmartAssistant from "./SmartAssistant";
+import UseCaptionTracker from "./UseCaptionTracker";
 
 import { generateCaption } from "@/utils/generateCaption";
 import { validateActions } from "@/utils/validateActions";
@@ -578,6 +579,13 @@ export default function BuilderWorkspace() {
             ⭐ Add Favorite
 
           </button>
+
+
+          <div className="mt-4">
+
+            <UseCaptionTracker caption={caption} />
+
+          </div>
 
 
         </div>
